@@ -9,7 +9,6 @@ from fastapi.templating import Jinja2Templates
 from fastapi.responses import HTMLResponse, RedirectResponse
 
 from app.auth import get_usuario_opcional
-<<<<<<< HEAD
 from fastapi import FastAPI
 from fastapi.staticfiles import StaticFiles
 
@@ -19,8 +18,6 @@ current_dir = os.path.dirname(os.path.abspath(__file__))
 static_dir = os.path.join(current_dir, "static")
 app.mount("/static", StaticFiles(directory="app/static"), name="static")
 
-=======
->>>>>>> 33a01c7ddebe0284b5c635854316f1e0131cd01e
 
 # Controllers
 from app.controllers import auth_controller
@@ -78,65 +75,9 @@ def tela_inicial(
 ):
     if usuario is None:
         return templates.TemplateResponse(
-<<<<<<< HEAD
             request,
             "auth/login.html",
             {"request": request}
         )
     #Logado - exibir a tela de funcionario
     return RedirectResponse(url="/pdv/", status_code=302)
-=======
-            "index.html",
-            {"request": request}
-        )
-
-    return templates.TemplateResponse(
-        "home.html",
-        {
-            "request": request,
-            "usuario": usuario
-        }
-    )
-
-
-# ==========================================
-# DASHBOARD PRINCIPAL
-# ==========================================
-
-@app.get("/dashboard")
-def dashboard(
-    request: Request,
-    usuario=Depends(get_usuario_opcional)
-):
-    if usuario is None:
-        return RedirectResponse(url="/login")
-
-    return templates.TemplateResponse(
-        "dashboard.html",
-        {
-            "request": request,
-            "usuario": usuario
-        }
-    )
-
-
-# ==========================================
-# DASHBOARD DE MOVIMENTAÇÕES
-# ==========================================
-
-@app.get("/movimentacoes/dashboard")
-def dashboard_movimentacoes(
-    request: Request,
-    usuario=Depends(get_usuario_opcional)
-):
-    if usuario is None:
-        return RedirectResponse(url="/login")
-
-    return templates.TemplateResponse(
-        "movimentacoes/dashboard.html",
-        {
-            "request": request,
-            "usuario": usuario
-        }
-    )
->>>>>>> 33a01c7ddebe0284b5c635854316f1e0131cd01e
