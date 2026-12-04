@@ -1,0 +1,534 @@
+
+{% extends "base.html" %}
+
+{% block title %}Painel | Pizzaria Coliseu{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="/static/painel-css/index.css">
+{% endblock %}
+
+{% block content %}
+
+<main class="painel-container">
+
+    <!-- CABEÇALHO -->
+    <header class="painel-header">
+        <div class="painel-header-info">
+            <span class="painel-eyebrow">
+                <i data-lucide="layout-dashboard"></i>
+                VISÃO GERAL
+            </span>
+
+            <h1>Painel administrativo</h1>
+            <p>Acompanhe o desempenho e a movimentação da sua pizzaria.</p>
+        </div>
+
+        <div class="painel-date">
+            <i data-lucide="calendar-days"></i>
+            <span>{{ data_atual if data_atual is defined else "Resumo geral" }}</span>
+        </div>
+    </header>
+
+    <!-- INDICADORES -->
+    <section class="painel-stats">
+
+        <article class="stat-card">
+            <div class="stat-card-top">
+                <span>Faturamento de hoje</span>
+                <div class="stat-icon stat-icon-red">
+                    <i data-lucide="wallet"></i>
+                </div>
+            </div>
+
+            <strong class="stat-value">
+                R$ {{ "%.2f"|format(faturamento_hoje or 0)|replace(".", ",") }}
+            </strong>
+
+            <span class="stat-description">Total vendido hoje</span>
+        </article>
+
+        <article class="stat-card">
+            <div class="stat-card-top">
+                <span>Vendas de hoje</span>
+                <div class="stat-icon stat-icon-green">
+                    <i data-lucide="shopping-bag"></i>
+                </div>
+            </div>
+
+            <strong class="stat-value">{{ total_vendas_hoje or 0 }}</strong>
+
+            <span class="stat-description">Pedidos registrados hoje</span>
+        </article>
+
+        <article class="stat-card">
+            <div class="stat-card-top">
+                <span>Produtos ativos</span>
+                <div class="stat-icon stat-icon-beige">
+                    <i data-lucide="package"></i>
+                </div>
+            </div>
+
+            <strong class="stat-value">{{ total_produtos or 0 }}</strong>
+
+            <span class="stat-description">Produtos cadastrados no sistema</span>
+        </article>
+
+        <article class="stat-card">
+            <div class="stat-card-top">
+                <span>Estoque em alerta</span>
+                <div class="stat-icon stat-icon-warning">
+                    <i data-lucide="alert-triangle"></i>
+                </div>
+            </div>
+
+            <strong class="stat-value">
+                {{ (estoque_baixo or 0) + (estoque_zerado or 0) }}
+            </strong>
+
+            <span class="stat-description">
+                {{ estoque_baixo or 0 }} com estoque baixo ·
+                {{ estoque_zerado or 0 }} zerados
+            </span>
+        </article>
+
+    </section>
+
+    <!-- GRÁFICOS PRINCIPAIS -->
+    <section class="painel-charts-grid">
+
+        <article class="painel-card chart-card chart-card-large">
+            <div class="card-heading">
+                <div>
+                    <h2>Faturamento</h2>
+                    <p>Desempenho dos últimos 7 dias</p>
+                </div>
+
+                <span class="card-heading-icon">
+                    <i data-lucide="chart-no-axes-combined"></i>
+                </span>
+            </div>
+
+            <div class="chart-container chart-container-large">
+                <canvas id="graficoFaturamento"></canvas>
+            </div>
+        </article>
+
+        <article class="painel-card chart-card">
+            <div class="card-heading">
+                <div>
+                    <h2>Pedidos</h2>
+                    <p>Quantidade por dia nos últimos 7 dias</p>
+                </div>
+
+                <span class="card-heading-icon">
+                    <i data-lucide="shopping-cart"></i>
+                </span>
+            </div>
+
+            <div class="chart-container">
+                <canvas id="graficoPedidos"></canvas>
+            </div>
+        </article>
+
+    </section>
+
+    <!-- INDICADORES SECUNDÁRIOS -->
+    <section class="painel-secondary-grid">
+
+        <!-- PRODUTOS MAIS VENDIDOS -->
+        <article class="painel-card secondary-card">
+            <div class="card-heading">
+                <div>
+                    <h2>Produtos mais vendidos</h2>
+                    <p>Ranking dos últimos 30 dias</p>
+                </div>
+
+                <span class="card-heading-icon">
+                    <i data-lucide="medal"></i>
+                </span>
+            </div>
+
+            <div class="chart-container chart-container-products">
+                {% if grafico_produtos_labels %}
+                    <canvas id="graficoProdutos"></canvas>
+                {% else %}
+                    <div class="chart-empty">
+                        <i data-lucide="chart-no-axes-column"></i>
+                        <span>Nenhuma venda registrada nesse período.</span>
+                    </div>
+                {% endif %}
+            </div>
+        </article>
+
+        <!-- ESTOQUE -->
+        <article class="painel-card secondary-card">
+            <div class="card-heading">
+                <div>
+                    <h2>Situação do estoque</h2>
+                    <p>Distribuição dos produtos ativos</p>
+                </div>
+
+                <span class="card-heading-icon">
+                    <i data-lucide="boxes"></i>
+                </span>
+            </div>
+
+            <div class="chart-container chart-container-stock">
+                <canvas id="graficoEstoque"></canvas>
+            </div>
+
+            <div class="stock-legend">
+                <div>
+                    <span class="legend-dot legend-normal"></span>
+                    <span>Normal</span>
+                    <strong>{{ estoque_normal or 0 }}</strong>
+                </div>
+
+                <div>
+                    <span class="legend-dot legend-low"></span>
+                    <span>Estoque baixo</span>
+                    <strong>{{ estoque_baixo or 0 }}</strong>
+                </div>
+
+                <div>
+                    <span class="legend-dot legend-empty"></span>
+                    <span>Sem estoque</span>
+                    <strong>{{ estoque_zerado or 0 }}</strong>
+                </div>
+            </div>
+        </article>
+
+        <!-- MOVIMENTAÇÕES -->
+        <article class="painel-card secondary-card">
+            <div class="card-heading">
+                <div>
+                    <h2>Movimentações</h2>
+                    <p>Entradas e saídas dos últimos 7 dias</p>
+                </div>
+
+                <span class="card-heading-icon">
+                    <i data-lucide="arrow-left-right"></i>
+                </span>
+            </div>
+
+            <div class="movement-summary">
+                <div class="movement-item">
+                    <div class="movement-icon movement-entry">
+                        <i data-lucide="arrow-down-left"></i>
+                    </div>
+
+                    <div class="movement-info">
+                        <span>Entradas</span>
+                        <strong>{{ total_entradas or 0 }}</strong>
+                    </div>
+                </div>
+
+                <div class="movement-divider"></div>
+
+                <div class="movement-item">
+                    <div class="movement-icon movement-exit">
+                        <i data-lucide="arrow-up-right"></i>
+                    </div>
+
+                    <div class="movement-info">
+                        <span>Saídas</span>
+                        <strong>{{ total_saidas or 0 }}</strong>
+                    </div>
+                </div>
+            </div>
+
+            <a href="/movimentacoes/" class="card-link">
+                Ver movimentações
+                <i data-lucide="arrow-up-right"></i>
+            </a>
+        </article>
+
+    </section>
+
+    <!-- ÚLTIMAS VENDAS -->
+    <section class="painel-card latest-sales-card">
+
+        <div class="card-heading latest-sales-heading">
+            <div>
+                <h2>Últimas vendas</h2>
+                <p>Acompanhe os pedidos registrados recentemente.</p>
+            </div>
+
+            <a href="/pdv/historico" class="view-all-link">
+                Ver histórico
+                <i data-lucide="arrow-up-right"></i>
+            </a>
+        </div>
+
+        <div class="table-wrapper">
+            <table class="painel-table">
+                <thead>
+                    <tr>
+                        <th>Pedido</th>
+                        <th>Cliente</th>
+                        <th>Data</th>
+                        <th>Valor total</th>
+                        <th>Pagamento</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for venda in ultimas_vendas %}
+                    <tr>
+                        <td>
+                            <span class="sale-id">#{{ venda.id }}</span>
+                        </td>
+
+                        <td>
+                            {{ venda.cliente.nome if venda.cliente else "Consumidor" }}
+                        </td>
+
+                        <td>
+                            {{ venda.criado_em.strftime("%d/%m/%Y %H:%M") if venda.criado_em else "—" }}
+                        </td>
+
+                        <td class="sale-total">
+                            R$ {{ "%.2f"|format(venda.total_liquido or 0)|replace(".", ",") }}
+                        </td>
+
+                        <td>
+                            <span class="payment-badge">
+                                {{ venda.forma_pagamento_1 or "Não informado" }}
+                            </span>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="5">
+                            <div class="table-empty">
+                                <i data-lucide="receipt"></i>
+                                <span>Nenhuma venda registrada até o momento.</span>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+    </section>
+
+</main>
+
+
+<!-- CHART.JS -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+
+    if (typeof Chart === "undefined") {
+        console.error("Chart.js não foi carregado.");
+        return;
+    }
+
+    // DADOS VINDOS DO BACKEND (JINJA2)
+    const dados = {
+        labelsFaturamento: {{ grafico_faturamento_labels | tojson }},
+        valoresFaturamento: {{ grafico_faturamento_valores | tojson }},
+        valoresPedidos: {{ grafico_pedidos_valores | tojson }},
+
+        labelsProdutos: {{ grafico_produtos_labels | tojson }},
+        valoresProdutos: {{ grafico_produtos_valores | tojson }},
+
+        estoqueNormal: {{ estoque_normal | tojson }},
+        estoqueBaixo: {{ estoque_baixo | tojson }},
+        estoqueZerado: {{ estoque_zerado | tojson }}
+    };
+
+    const cores = {
+        vermelho: "#A9321A",
+        vermelhoClaro: "rgba(169, 50, 26, 0.10)",
+        verde: "#2D663A",
+        bege: "#D1B898",
+        cinza: "#858B83",
+        borda: "#E9E5DC"
+    };
+
+    Chart.defaults.font.family = "Inter, sans-serif";
+    Chart.defaults.color = cores.cinza;
+
+    const formatarMoeda = (valor) =>
+        new Intl.NumberFormat("pt-BR", {
+            style: "currency",
+            currency: "BRL"
+        }).format(valor || 0);
+
+    // CONFIGURAÇÃO PADRÃO
+    const opcoesBase = {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+            legend: {
+                display: false
+            }
+        }
+    };
+
+    // FATURAMENTO
+    const faturamentoCanvas = document.getElementById("graficoFaturamento");
+
+    if (faturamentoCanvas) {
+        new Chart(faturamentoCanvas, {
+            type: "line",
+            data: {
+                labels: dados.labelsFaturamento,
+                datasets: [{
+                    label: "Faturamento",
+                    data: dados.valoresFaturamento,
+                    borderColor: cores.vermelho,
+                    backgroundColor: cores.vermelhoClaro,
+                    borderWidth: 3,
+                    fill: true,
+                    tension: 0.4,
+                    pointRadius: 4,
+                    pointHoverRadius: 6,
+                    pointBackgroundColor: cores.vermelho,
+                    pointBorderColor: "#FFFFFF",
+                    pointBorderWidth: 2
+                }]
+            },
+            options: {
+                ...opcoesBase,
+                interaction: {
+                    intersect: false,
+                    mode: "index"
+                },
+                plugins: {
+                    legend: { display: false },
+                    tooltip: {
+                        callbacks: {
+                            label: (context) =>
+                                formatarMoeda(context.parsed.y)
+                        }
+                    }
+                },
+                scales: {
+                    x: {
+                        grid: { display: false },
+                        border: { display: false }
+                    },
+                    y: {
+                        beginAtZero: true,
+                        border: { display: false },
+                        grid: { color: cores.borda },
+                        ticks: {
+                            callback: (value) => formatarMoeda(value)
+                        }
+                    }
+                }
+            }
+        });
+    }
+
+    // PEDIDOS
+    const pedidosCanvas = document.getElementById("graficoPedidos");
+
+    if (pedidosCanvas) {
+        new Chart(pedidosCanvas, {
+            type: "bar",
+            data: {
+                labels: dados.labelsFaturamento,
+                datasets: [{
+                    label: "Pedidos",
+                    data: dados.valoresPedidos,
+                    backgroundColor: cores.verde,
+                    hoverBackgroundColor: cores.vermelho,
+                    borderRadius: 7,
+                    maxBarThickness: 32
+                }]
+            },
+            options: {
+                ...opcoesBase,
+                scales: {
+                    x: {
+                        grid: { display: false },
+                        border: { display: false }
+                    },
+                    y: {
+                        beginAtZero: true,
+                        ticks: { precision: 0 },
+                        border: { display: false },
+                        grid: { color: cores.borda }
+                    }
+                }
+            }
+        });
+    }
+
+    // PRODUTOS MAIS VENDIDOS
+    const produtosCanvas = document.getElementById("graficoProdutos");
+
+    if (produtosCanvas && dados.labelsProdutos.length > 0) {
+        new Chart(produtosCanvas, {
+            type: "bar",
+            data: {
+                labels: dados.labelsProdutos,
+                datasets: [{
+                    label: "Unidades vendidas",
+                    data: dados.valoresProdutos,
+                    backgroundColor: cores.verde,
+                    hoverBackgroundColor: cores.vermelho,
+                    borderRadius: 6,
+                    maxBarThickness: 28
+                }]
+            },
+            options: {
+                ...opcoesBase,
+                indexAxis: "y",
+                scales: {
+                    x: {
+                        beginAtZero: true,
+                        ticks: { precision: 0 },
+                        grid: { color: cores.borda },
+                        border: { display: false }
+                    },
+                    y: {
+                        grid: { display: false },
+                        border: { display: false }
+                    }
+                }
+            }
+        });
+    }
+
+    // SITUAÇÃO DO ESTOQUE
+    const estoqueCanvas = document.getElementById("graficoEstoque");
+
+    if (estoqueCanvas) {
+        new Chart(estoqueCanvas, {
+            type: "doughnut",
+            data: {
+                labels: ["Normal", "Estoque baixo", "Sem estoque"],
+                datasets: [{
+                    data: [
+                        dados.estoqueNormal,
+                        dados.estoqueBaixo,
+                        dados.estoqueZerado
+                    ],
+                    backgroundColor: [
+                        cores.verde,
+                        cores.bege,
+                        cores.vermelho
+                    ],
+                    borderWidth: 0,
+                    hoverOffset: 6
+                }]
+            },
+            options: {
+                ...opcoesBase,
+                cutout: "72%"
+            }
+        });
+    }
+
+});
+</script>
+
+
+{% endblock %}
