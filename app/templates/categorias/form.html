@@ -2,7 +2,7 @@
 {% extends "base.html" %}
 
 {% block title %}
-    {{ "Editar" if editando else "Nova" }} Categoria — AAPM SENAI
+    {{ "Editar Categoria" if editando else "Nova Categoria" }} — Pizzaria Coliseu
 {% endblock %}
 
 {% block extra_css %}
@@ -11,88 +11,113 @@
 
 {% block content %}
 
-<main class="categorias-form-page">
+<main class="categoria-form-page">
+    <div class="categoria-form-container">
 
-    <!-- TÍTULO DA PÁGINA -->
-    <div class="titulo-pagina">
-        <h1>
-            {{ "Editar Categoria" if editando else "Cadastrar Nova Categoria" }}
-        </h1>
+        <!-- CABEÇALHO -->
+        <header class="categoria-form-header">
+            <div class="header-info">
+                <span class="header-eyebrow">
+                    <i data-lucide="tags"></i>
+                    GESTÃO DE CATEGORIAS
+                </span>
 
-        <p>
-            {% if editando %}
-                Altere os dados da categoria selecionada abaixo.
-            {% else %}
-                Preencha o campo abaixo para registrar uma nova categoria.
-            {% endif %}
-        </p>
-    </div>
+                <h1>
+                    {{ "Editar Categoria" if editando else "Nova Categoria" }}
+                </h1>
 
-    <!-- MENSAGEM DE ERRO -->
-    {% if erro %}
-    <div class="alert alert-danger alert-error">
-        <i data-lucide="alert-triangle"></i>
-        <span>{{ erro }}</span>
-    </div>
-    {% endif %}
-
-    <!-- FORMULÁRIO -->
-    <div class="form-container-box modal-card">
-
-        <form
-            action="{% if editando %}/categorias/{{ editando.id }}/editar{% else %}/categorias/nova{% endif %}"
-            method="post"
-            class="form-container"
-        >
-
-            <div class="form-group">
-
-                <label for="nome">
-                    Nome da Categoria <span>*</span>
-                </label>
-
-                <input
-                    type="text"
-                    id="nome"
-                    name="nome"
-                    class="form-input"
-                    placeholder="Ex: Bebidas, Lanches, Sobremesas..."
-                    value="{{ editando.nome if editando else (valores.nome if valores else '') }}"
-                    required
-                    autofocus
-                >
-
+                <p>
+                    {% if editando %}
+                        Atualize as informações da categoria selecionada.
+                    {% else %}
+                        Cadastre uma nova categoria para organizar seus produtos.
+                    {% endif %}
+                </p>
             </div>
 
-            <!-- BOTÕES -->
-            <div class="acoes-form form-actions">
+            <div class="header-icon">
+                <i data-lucide="{{ 'pencil' if editando else 'plus' }}"></i>
+            </div>
+        </header>
 
-                <a href="/categorias" class="btn-cancelar btn-cancel">
-                    <i data-lucide="x"></i>
-                    <span>Cancelar</span>
-                </a>
+        <!-- ALERTA -->
+        {% if erro %}
+        <div class="categoria-alerta">
+            <i data-lucide="alert-triangle"></i>
+            <span>{{ erro }}</span>
+        </div>
+        {% endif %}
 
-                <button type="submit" class="btn-salvar btn-submit">
-                    <i data-lucide="save"></i>
-                    <span>
-                        {{ "Salvar alterações" if editando else "Criar categoria" }}
-                    </span>
-                </button>
+        <!-- FORMULÁRIO -->
+        <section class="categoria-form-card">
 
+            <div class="form-card-header">
+                <div>
+                    <h2>Informações da categoria</h2>
+                    <p>Preencha os dados necessários abaixo.</p>
+                </div>
+
+                <span class="campo-obrigatorio">* Campo obrigatório</span>
             </div>
 
-        </form>
+            <form
+                action="{% if editando %}/categorias/{{ editando.id }}/editar{% else %}/categorias/nova{% endif %}"
+                method="post"
+                class="categoria-form"
+            >
+
+                <div class="form-group">
+                    <label for="nome">
+                        Nome da categoria <span>*</span>
+                    </label>
+
+                    <div class="input-wrapper">
+                        <i data-lucide="tag"></i>
+
+                        <input
+                            type="text"
+                            id="nome"
+                            name="nome"
+                            placeholder="Ex: Bebidas, Pizzas, Sobremesas..."
+                            value="{{ editando.nome if editando else (valores.nome if valores else '') }}"
+                            maxlength="100"
+                            required
+                            autofocus
+                        >
+                    </div>
+
+                    <small>
+                        Utilize um nome simples e fácil de identificar.
+                    </small>
+                </div>
+
+                <!-- AÇÕES -->
+                <div class="form-actions">
+
+                    <a href="/categorias" class="btn-cancelar">
+                        <i data-lucide="x"></i>
+                        Cancelar
+                    </a>
+
+                    <button type="submit" class="btn-salvar">
+                        <i data-lucide="save"></i>
+                        {{ "Salvar alterações" if editando else "Cadastrar categoria" }}
+                    </button>
+
+                </div>
+
+            </form>
+        </section>
+
+        <!-- RODAPÉ -->
+        <footer class="categoria-form-footer">
+            <a href="/categorias">
+                <i data-lucide="arrow-left"></i>
+                Voltar para a lista de categorias
+            </a>
+        </footer>
 
     </div>
-
-    <!-- VOLTAR PARA A LISTA -->
-    <div class="form-footer">
-        <a href="/categorias" class="link-back">
-            <i data-lucide="arrow-left"></i>
-            <span>Voltar para a lista de categorias</span>
-        </a>
-    </div>
-
 </main>
 
 {% endblock %}

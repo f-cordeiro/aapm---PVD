@@ -8,185 +8,424 @@
 {% endblock %}
 
 {% block content %}
-<div class="mov-container">
 
-    <header class="mov-header">
-        <div class="mov-heading">
-            <span class="mov-eyebrow">CONTROLE DE ESTOQUE</span>
-            <h1>Movimentações</h1>
-            <p>Acompanhe todas as entradas e saídas do estoque.</p>
-        </div>
+<main class="mov-page">
 
-        <a href="/movimentacoes/nova" class="mov-btn-primary">
-            <span>+</span>
-            Registrar movimentação
-        </a>
-    </header>
+    <div class="mov-container">
 
-    <section class="mov-panel">
+        <!-- CABEÇALHO -->
+        <header class="mov-header">
 
-        <div class="mov-panel-header">
-            <div>
-                <h2>Histórico de movimentações</h2>
-                <p>Consulte e filtre os registros do estoque.</p>
+            <div class="mov-heading">
+                <span class="mov-eyebrow">
+                    CONTROLE DE ESTOQUE
+                </span>
+
+                <h1>Movimentações</h1>
+
+                <p>
+                    Acompanhe todas as entradas e saídas do estoque.
+                </p>
             </div>
 
-            <span class="mov-record-label">
-                {{ movimentacoes|length }} registros
-            </span>
-        </div>
-
-        <form class="mov-filters" method="get" action="/movimentacoes">
-
-            <div class="mov-filter-group">
-                <label for="filtro-produto">Produto</label>
-
-                <select name="produto_id" id="filtro-produto">
-                    <option value="0">Todos os produtos</option>
-
-                    {% for p in produtos %}
-                    <option value="{{ p.id }}"
-                        {{ 'selected' if produto_id == p.id else '' }}>
-                        {{ p.nome }}
-                    </option>
-                    {% endfor %}
-                </select>
-            </div>
-
-            <div class="mov-filter-group">
-                <label for="filtro-tipo">Tipo de movimentação</label>
-
-                <select name="tipo" id="filtro-tipo">
-                    <option value="">Todos os tipos</option>
-                    <option value="entrada"
-                        {{ 'selected' if tipo == 'entrada' else '' }}>
-                        Entrada
-                    </option>
-                    <option value="saida"
-                        {{ 'selected' if tipo == 'saida' else '' }}>
-                        Saída
-                    </option>
-                </select>
-            </div>
-
-            <button type="submit" class="mov-btn-filter">
-                <span>⌕</span>
-                Filtrar
-            </button>
-
-            {% if produto_id or tipo %}
-            <a href="/movimentacoes" class="mov-btn-clear">
-                Limpar filtros
+            <a href="/movimentacoes/nova" class="mov-btn-primary">
+                <i data-lucide="plus"></i>
+                Registrar movimentação
             </a>
+
+        </header>
+
+
+        <!-- INDICADORES -->
+        {% set ns = namespace(entradas=0, saidas=0) %}
+
+        {% for item in movimentacoes %}
+            {% if item.tipo.value == 'entrada' %}
+                {% set ns.entradas = ns.entradas + 1 %}
+            {% elif item.tipo.value == 'saida' %}
+                {% set ns.saidas = ns.saidas + 1 %}
+            {% endif %}
+        {% endfor %}
+
+        <section class="mov-stats">
+
+            <div class="mov-stat-card">
+
+                <div class="mov-stat-icon neutral">
+                    <i data-lucide="layers"></i>
+                </div>
+
+                <div class="mov-stat-info">
+                    <span>Registros listados</span>
+                    <strong>{{ total_movimentacoes|default(movimentacoes|length) }}</strong>
+                    <small>Movimentações encontradas</small>
+                </div>
+
+            </div>
+
+
+            <div class="mov-stat-card">
+
+                <div class="mov-stat-icon entry">
+                    <i data-lucide="trending-up"></i>
+                </div>
+
+                <div class="mov-stat-info">
+                    <span>Entradas</span>
+                    <strong>{{ ns.entradas }}</strong>
+                    <small>Registros de entrada nesta página</small>
+                </div>
+
+            </div>
+
+
+            <div class="mov-stat-card">
+
+                <div class="mov-stat-icon exit">
+                    <i data-lucide="trending-down"></i>
+                </div>
+
+                <div class="mov-stat-info">
+                    <span>Saídas</span>
+                    <strong>{{ ns.saidas }}</strong>
+                    <small>Registros de saída nesta página</small>
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- FILTROS -->
+        <section class="mov-filter-card">
+
+            <div class="mov-section-heading">
+
+                <div class="mov-section-icon">
+                    <i data-lucide="sliders-horizontal"></i>
+                </div>
+
+                <div>
+                    <h2>Filtrar movimentações</h2>
+                    <p>Encontre registros específicos no estoque.</p>
+                </div>
+
+            </div>
+
+
+            <form class="mov-filters" method="get" action="/movimentacoes">
+
+                <div class="mov-filter-group">
+
+                    <label for="filtro-produto">Produto</label>
+
+                    <select name="produto_id" id="filtro-produto">
+
+                        <option value="0">Todos os produtos</option>
+
+                        {% for p in produtos %}
+                        <option value="{{ p.id }}"
+                            {{ 'selected' if produto_id == p.id else '' }}>
+                            {{ p.nome }}
+                        </option>
+                        {% endfor %}
+
+                    </select>
+
+                </div>
+
+
+                <div class="mov-filter-group">
+
+                    <label for="filtro-tipo">Tipo de movimentação</label>
+
+                    <select name="tipo" id="filtro-tipo">
+
+                        <option value="">Todos os tipos</option>
+
+                        <option value="entrada"
+                            {{ 'selected' if tipo == 'entrada' else '' }}>
+                            Entrada
+                        </option>
+
+                        <option value="saida"
+                            {{ 'selected' if tipo == 'saida' else '' }}>
+                            Saída
+                        </option>
+
+                    </select>
+
+                </div>
+
+
+                <button type="submit" class="mov-btn-filter">
+                    <i data-lucide="search"></i>
+                    Filtrar
+                </button>
+
+
+                {% if produto_id or tipo %}
+                <a href="/movimentacoes" class="mov-btn-clear">
+                    <i data-lucide="x"></i>
+                    Limpar filtros
+                </a>
+                {% endif %}
+
+            </form>
+
+        </section>
+
+
+        <!-- HISTÓRICO -->
+        <section class="mov-history-card">
+
+            <div class="mov-history-header">
+
+                <div class="mov-section-heading">
+
+                    <div class="mov-section-icon">
+                        <i data-lucide="history"></i>
+                    </div>
+
+                    <div>
+                        <h2>Histórico de movimentações</h2>
+                        <p>Consulte os registros de entradas e saídas.</p>
+                    </div>
+
+                </div>
+
+                <span class="mov-record-label">
+                    {{ total_movimentacoes|default(movimentacoes|length) }} registros
+                </span>
+
+            </div>
+
+
+            <div class="mov-table-container">
+
+                <table class="mov-table">
+
+                    <thead>
+                        <tr>
+                            <th>Data e horário</th>
+                            <th>Produto</th>
+                            <th>Movimentação</th>
+                            <th>Quantidade</th>
+                            <th>Preço unitário</th>
+                            <th>Valor total</th>
+                            <th>Observação</th>
+                            <th>Responsável</th>
+                        </tr>
+                    </thead>
+
+
+                    <tbody>
+
+                        {% for m in movimentacoes %}
+
+                        <tr>
+
+                            <td>
+                                {% if m.criado_em %}
+                                <div class="mov-date-cell">
+                                    <strong>
+                                        {{ m.criado_em.strftime('%d/%m/%Y') }}
+                                    </strong>
+                                    <span>
+                                        {{ m.criado_em.strftime('%H:%M') }}
+                                    </span>
+                                </div>
+                                {% else %}
+                                <span class="mov-muted">—</span>
+                                {% endif %}
+                            </td>
+
+
+                            <td>
+                                <a href="/produtos/{{ m.produto_id }}"
+                                   class="mov-product-link">
+                                    {{ m.produto.nome }}
+                                </a>
+                            </td>
+
+
+                            <td>
+                                {% if m.tipo.value == 'entrada' %}
+
+                                <span class="mov-badge mov-entry">
+                                    <i data-lucide="arrow-down-left"></i>
+                                    Entrada
+                                </span>
+
+                                {% else %}
+
+                                <span class="mov-badge mov-exit">
+                                    <i data-lucide="arrow-up-right"></i>
+                                    Saída
+                                </span>
+
+                                {% endif %}
+                            </td>
+
+
+                            <td>
+                                <strong class="mov-quantity">
+                                    {{ m.quantidade }} un.
+                                </strong>
+                            </td>
+
+
+                            <td class="mov-price">
+                                R$ {{ "%.2f"|format(m.preco_unitario) }}
+                            </td>
+
+
+                            <td>
+                                <strong class="mov-total">
+                                    R$ {{ "%.2f"|format(m.valor_total) }}
+                                </strong>
+                            </td>
+
+
+                            <td>
+                                <span class="mov-observation"
+                                      title="{{ m.observacao or '' }}">
+                                    {{ m.observacao or "—" }}
+                                </span>
+                            </td>
+
+
+                            <td>
+                                <span class="mov-user">
+                                    {{ m.usuario.nome if m.usuario else "—" }}
+                                </span>
+                            </td>
+
+                        </tr>
+
+                        {% endfor %}
+
+
+                        {% if not movimentacoes %}
+
+                        <tr>
+                            <td colspan="8">
+
+                                <div class="mov-empty">
+
+                                    <div class="mov-empty-icon">
+                                        <i data-lucide="clipboard-list"></i>
+                                    </div>
+
+                                    <h3>Nenhuma movimentação encontrada</h3>
+
+                                    <p>
+                                        Não existem registros para os filtros
+                                        selecionados.
+                                    </p>
+
+                                    <a href="/movimentacoes/nova"
+                                       class="mov-empty-link">
+                                        <i data-lucide="plus"></i>
+                                        Registrar movimentação
+                                    </a>
+
+                                </div>
+
+                            </td>
+                        </tr>
+
+                        {% endif %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+
+            <!-- PAGINAÇÃO -->
+            {% if total_paginas|default(1) > 1 %}
+
+            <nav class="mov-pagination" aria-label="Paginação de movimentações">
+
+                <div class="mov-pagination-info">
+                    Página <strong>{{ pagina }}</strong> de
+                    <strong>{{ total_paginas }}</strong>
+                </div>
+
+                <div class="mov-pagination-links">
+
+                    {% if pagina > 1 %}
+                    <a href="{{ url_anterior }}"
+                       class="mov-page-btn"
+                       aria-label="Página anterior">
+                        <i data-lucide="chevron-left"></i>
+                        <span>Anterior</span>
+                    </a>
+                    {% else %}
+                    <span class="mov-page-btn disabled">
+                        <i data-lucide="chevron-left"></i>
+                        <span>Anterior</span>
+                    </span>
+                    {% endif %}
+
+
+                    {% for p in paginas %}
+
+                        {% if p == pagina %}
+                        <span class="mov-page-number active"
+                              aria-current="page">
+                            {{ p }}
+                        </span>
+                        {% else %}
+                        <a href="{{ request.url.include_query_params(pagina=p) }}"
+                           class="mov-page-number">
+                            {{ p }}
+                        </a>
+                        {% endif %}
+
+                    {% endfor %}
+
+
+                    {% if pagina < total_paginas %}
+                    <a href="{{ url_proxima }}"
+                       class="mov-page-btn"
+                       aria-label="Próxima página">
+                        <span>Próxima</span>
+                        <i data-lucide="chevron-right"></i>
+                    </a>
+                    {% else %}
+                    <span class="mov-page-btn disabled">
+                        <span>Próxima</span>
+                        <i data-lucide="chevron-right"></i>
+                    </span>
+                    {% endif %}
+
+                </div>
+
+            </nav>
+
             {% endif %}
 
-        </form>
 
-        <div class="mov-table-container">
+            <!-- RODAPÉ -->
+            <footer class="mov-table-footer">
 
-            <table class="mov-table">
-                <thead>
-                    <tr>
-                        <th>Data e horário</th>
-                        <th>Produto</th>
-                        <th>Movimentação</th>
-                        <th>Quantidade</th>
-                        <th>Preço unitário</th>
-                        <th>Valor total</th>
-                        <th>Observação</th>
-                        <th>Responsável</th>
-                    </tr>
-                </thead>
+                <span>
+                    {{ movimentacoes|length }} registros exibidos nesta página
+                </span>
 
-                <tbody>
-                    {% for m in movimentacoes %}
-                    <tr>
-                        <td>
-                            <span class="mov-date">
-                                {{ m.criado_em.strftime('%d/%m/%Y') }}
-                            </span>
-                            <span class="mov-time">
-                                {{ m.criado_em.strftime('%H:%M') }}
-                            </span>
-                        </td>
+                <span>
+                    COLISEU <strong>•</strong> CONTROLE DE ESTOQUE
+                </span>
 
-                        <td>
-                            <a href="/produtos/{{ m.produto_id }}"
-                               class="mov-product-link">
-                                {{ m.produto.nome }}
-                            </a>
-                        </td>
+            </footer>
 
-                        <td>
-                            {% if m.tipo.value == 'entrada' %}
-                            <span class="mov-badge mov-entry">
-                                <span>↑</span> Entrada
-                            </span>
-                            {% else %}
-                            <span class="mov-badge mov-exit">
-                                <span>↓</span> Saída
-                            </span>
-                            {% endif %}
-                        </td>
+        </section>
 
-                        <td>
-                            <strong class="mov-quantity">
-                                {{ m.quantidade }} un.
-                            </strong>
-                        </td>
+    </div>
 
-                        <td>
-                            R$ {{ "%.2f"|format(m.preco_unitario) }}
-                        </td>
+</main>
 
-                        <td>
-                            <strong class="mov-total">
-                                R$ {{ "%.2f"|format(m.valor_total) }}
-                            </strong>
-                        </td>
-
-                        <td>
-                            <span class="mov-observation"
-                                  title="{{ m.observacao or '' }}">
-                                {{ m.observacao or "—" }}
-                            </span>
-                        </td>
-
-                        <td>
-                            <span class="mov-user">
-                                {{ m.usuario.nome if m.usuario else "—" }}
-                            </span>
-                        </td>
-                    </tr>
-                    {% endfor %}
-
-                    {% if not movimentacoes %}
-                    <tr>
-                        <td colspan="8">
-                            <div class="mov-empty">
-                                <div class="mov-empty-icon">↕</div>
-                                <h3>Nenhuma movimentação encontrada</h3>
-                                <p>
-                                    Não existem registros para os filtros
-                                    selecionados.
-                                </p>
-                                <a href="/movimentacoes/nova">
-                                    Registrar primeira movimentação
-                                </a>
-                            </div>
-                        </td>
-                    </tr>
-                    {% endif %}
-                </tbody>
-            </table>
-
-        </div>
-
-        <footer class="mov-table-footer">
-            <span>Exibindo até 200 movimentações recentes.</span>
-            <span>Coliseu <strong>•</strong> Controle de estoque</span>
-        </footer>
-
-    </section>
-</div>
 {% endblock %}

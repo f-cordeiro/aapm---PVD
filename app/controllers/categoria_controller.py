@@ -1,3 +1,4 @@
+
 from fastapi import APIRouter, Depends, Request, Form
 from fastapi.responses import RedirectResponse
 from fastapi.templating import Jinja2Templates
@@ -13,29 +14,125 @@ templates = Jinja2Templates(directory="app/templates")
 
 
 # ============================================================
-# LISTAGEM
+# LISTAGEM COM PAGINAÇÃO
 # ============================================================
 
 @router.get("/")
 def listar_categorias(
     request: Request,
+    pagina: int = 1,
     db: Session = Depends(get_db),
-    admin = Depends(get_admin)
+    admin=Depends(get_admin)
 ):
     """
-    Lista todas as categorias ordenadas por nome.
-    Inclui a contagem de produtos de cada categoria
-    para dar contexto ao admin antes de desativar.
+    Lista todas as categorias ordenadas por nome,
+    com paginação de 5 registros por página.
     """
-    categorias = db.query(Categoria).order_by(Categoria.nome).all()
+
+    POR_PAGINA = 5
+
+    # --------------------------------------------------------
+    # CONTAGEM GERAL
+    # --------------------------------------------------------
+
+    total_categorias = db.query(Categoria).count()
+
+    total_ativas = (
+        db.query(Categoria)
+        .filter(Categoria.ativo.is_(True))
+        .count()
+    )
+
+    total_inativas = (
+        db.query(Categoria)
+        .filter(Categoria.ativo.is_(False))
+        .count()
+    )
+
+    # --------------------------------------------------------
+    # CÁLCULO DA PAGINAÇÃO
+    # --------------------------------------------------------
+
+    total_paginas = max(
+        1,
+        (total_categorias + POR_PAGINA - 1) // POR_PAGINA
+    )
+
+    # Garante que a página solicitada seja válida
+    pagina = max(1, min(pagina, total_paginas))
+
+    # --------------------------------------------------------
+    # BUSCA DAS CATEGORIAS DA PÁGINA ATUAL
+    # --------------------------------------------------------
+
+    categorias = (
+        db.query(Categoria)
+        .order_by(Categoria.id.asc())
+        .offset((pagina - 1) * POR_PAGINA)
+        .limit(POR_PAGINA)
+        .all()
+    )
+
+    # --------------------------------------------------------
+    # NÚMEROS DAS PÁGINAS
+    # --------------------------------------------------------
+
+    paginas = range(
+        max(1, pagina - 2),
+        min(total_paginas, pagina + 2) + 1
+    )
+
+    # --------------------------------------------------------
+    # LINKS DE NAVEGAÇÃO
+    # --------------------------------------------------------
+
+    url_primeira_pagina = str(
+        request.url.include_query_params(pagina=1)
+    )
+
+    url_ultima_pagina = str(
+        request.url.include_query_params(pagina=total_paginas)
+    )
+
+    url_anterior = str(
+        request.url.include_query_params(
+            pagina=max(1, pagina - 1)
+        )
+    )
+
+    url_proxima = str(
+        request.url.include_query_params(
+            pagina=min(total_paginas, pagina + 1)
+        )
+    )
+
+    # --------------------------------------------------------
+    # ENVIO DOS DADOS PARA O TEMPLATE
+    # --------------------------------------------------------
 
     return templates.TemplateResponse(
         request,
         "categorias/index.html",
         {
-            "request":    request,
-            "usuario":    admin,
+            "request": request,
+            "usuario": admin,
             "categorias": categorias,
+
+            # Indicadores gerais
+            "total_categorias": total_categorias,
+            "total_ativas": total_ativas,
+            "total_inativas": total_inativas,
+
+            # Paginação
+            "pagina": pagina,
+            "total_paginas": total_paginas,
+            "paginas": paginas,
+
+            # Links
+            "url_primeira_pagina": url_primeira_pagina,
+            "url_ultima_pagina": url_ultima_pagina,
+            "url_anterior": url_anterior,
+            "url_proxima": url_proxima,
         }
     )
 
@@ -47,15 +144,16 @@ def listar_categorias(
 @router.get("/nova")
 def form_nova_categoria(
     request: Request,
-    admin = Depends(get_admin)
+    admin=Depends(get_admin)
 ):
     """Exibe o formulário de cadastro de categoria."""
+
     return templates.TemplateResponse(
         request,
         "categorias/form.html",
         {
-            "request":  request,
-            "usuario":  admin,
+            "request": request,
+            "usuario": admin,
             "editando": None,
         }
     )
@@ -66,7 +164,7 @@ def criar_categoria(
     request: Request,
     nome: str = Form(...),
     db: Session = Depends(get_db),
-    admin = Depends(get_admin)
+    admin=Depends(get_admin)
 ):
     """Cria uma nova categoria verificando duplicidade de nome."""
 
@@ -79,11 +177,11 @@ def criar_categoria(
             request,
             "categorias/form.html",
             {
-                "request":  request,
-                "usuario":  admin,
+                "request": request,
+                "usuario": admin,
                 "editando": None,
-                "erro":     "Já existe uma categoria com este nome.",
-                "valores":  {"nome": nome},
+                "erro": "Já existe uma categoria com este nome.",
+                "valores": {"nome": nome},
             },
             status_code=400
         )
@@ -91,7 +189,10 @@ def criar_categoria(
     db.add(Categoria(nome=nome.strip()))
     db.commit()
 
-    return RedirectResponse(url="/categorias?criado=ok", status_code=302)
+    return RedirectResponse(
+        url="/categorias?criado=ok",
+        status_code=302
+    )
 
 
 # ============================================================
@@ -103,22 +204,26 @@ def form_editar_categoria(
     categoria_id: int,
     request: Request,
     db: Session = Depends(get_db),
-    admin = Depends(get_admin)
+    admin=Depends(get_admin)
 ):
     """Exibe o formulário preenchido com os dados da categoria."""
+
     editando = db.query(Categoria).filter(
         Categoria.id == categoria_id
     ).first()
 
     if not editando:
-        return RedirectResponse(url="/categorias", status_code=302)
+        return RedirectResponse(
+            url="/categorias",
+            status_code=302
+        )
 
     return templates.TemplateResponse(
         request,
         "categorias/form.html",
         {
-            "request":  request,
-            "usuario":  admin,
+            "request": request,
+            "usuario": admin,
             "editando": editando,
         }
     )
@@ -130,15 +235,19 @@ def editar_categoria(
     request: Request,
     nome: str = Form(...),
     db: Session = Depends(get_db),
-    admin = Depends(get_admin)
+    admin=Depends(get_admin)
 ):
     """Atualiza o nome da categoria."""
+
     editando = db.query(Categoria).filter(
         Categoria.id == categoria_id
     ).first()
 
     if not editando:
-        return RedirectResponse(url="/categorias", status_code=302)
+        return RedirectResponse(
+            url="/categorias",
+            status_code=302
+        )
 
     # Verifica conflito com outra categoria (ignora a própria)
     conflito = db.query(Categoria).filter(
@@ -151,10 +260,10 @@ def editar_categoria(
             request,
             "categorias/form.html",
             {
-                "request":  request,
-                "usuario":  admin,
+                "request": request,
+                "usuario": admin,
                 "editando": editando,
-                "erro":     "Já existe outra categoria com este nome.",
+                "erro": "Já existe outra categoria com este nome.",
             },
             status_code=400
         )
@@ -162,44 +271,62 @@ def editar_categoria(
     editando.nome = nome.strip()
     db.commit()
 
-    return RedirectResponse(url="/categorias?editado=ok", status_code=302)
+    return RedirectResponse(
+        url="/categorias?editado=ok",
+        status_code=302
+    )
 
 
 # ============================================================
-# TOGGLE ATIVO
+# ATIVAR / DESATIVAR CATEGORIA
 # ============================================================
 
 @router.post("/{categoria_id}/toggle-ativo")
 def toggle_ativo(
     categoria_id: int,
     db: Session = Depends(get_db),
-    admin = Depends(get_admin)
+    admin=Depends(get_admin)
 ):
     """
     Ativa ou desativa uma categoria.
 
-    Não deletamos pois a categoria pode estar vinculada
-    a produtos existentes. Desativar apenas esconde do
-    select do formulário de produto — os vínculos permanecem.
+    Não deletamos a categoria, pois ela pode estar vinculada
+    a produtos existentes. Desativar apenas impede sua
+    utilização em novos cadastros de produtos.
     """
+
     categoria = db.query(Categoria).filter(
         Categoria.id == categoria_id
     ).first()
 
     if not categoria:
-        return RedirectResponse(url="/categorias", status_code=302)
+        return RedirectResponse(
+            url="/categorias",
+            status_code=302
+        )
 
     # Bloqueia desativação se houver produtos ativos vinculados
     if categoria.ativo:
-        produtos_ativos = [p for p in categoria.produtos if p.ativo]
+
+        produtos_ativos = [
+            p for p in categoria.produtos if p.ativo
+        ]
 
         if produtos_ativos:
             return RedirectResponse(
-                url=f"/categorias?erro=produtos_vinculados&categoria={categoria.nome}",
+                url=(
+                    f"/categorias?erro=produtos_vinculados"
+                    f"&categoria={categoria.nome}"
+                ),
                 status_code=302
             )
 
+    # Alterna o status da categoria
     categoria.ativo = not categoria.ativo
+
     db.commit()
 
-    return RedirectResponse(url="/categorias", status_code=302)
+    return RedirectResponse(
+        url="/categorias",
+        status_code=302
+    )

@@ -1,0 +1,743 @@
+
+/* =========================================
+   PIZZARIA COLISEU
+   HISTÓRICO INDIVIDUAL DE MOVIMENTAÇÕES
+========================================= */
+
+:root {
+    --coliseu-red: #A9321A;
+    --coliseu-red-dark: #842714;
+
+    --coliseu-green: #2D663A;
+    --coliseu-green-dark: #153D27;
+
+    --coliseu-beige: #D1B898;
+    --coliseu-cream: #FFFDF7;
+
+    --coliseu-text: #26352A;
+    --coliseu-muted: #858B83;
+
+    --coliseu-border: #E9E5DC;
+
+    --coliseu-shadow:
+        0 12px 35px rgba(48, 25, 16, .10);
+}
+
+
+/* =========================================
+   ESTRUTURA PRINCIPAL
+========================================= */
+
+.hist-page {
+    width: 100%;
+    padding: 30px 22px 45px;
+
+    font-family: 'Inter', sans-serif;
+    color: var(--coliseu-text);
+}
+
+.hist-page *,
+.hist-page *::before,
+.hist-page *::after {
+    box-sizing: border-box;
+}
+
+.hist-container {
+    width: 100%;
+    max-width: 1300px;
+
+    margin: 0 auto;
+    padding: 32px;
+
+    background: var(--coliseu-cream);
+
+    border: 1px solid var(--coliseu-border);
+    border-radius: 15px;
+
+    box-shadow: var(--coliseu-shadow);
+}
+
+
+/* =========================================
+   CABEÇALHO
+========================================= */
+
+.hist-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    gap: 25px;
+
+    margin-bottom: 30px;
+}
+
+.hist-heading {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+}
+
+.hist-eyebrow {
+    color: var(--coliseu-red);
+
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 1.5px;
+}
+
+.hist-heading h1 {
+    margin: 0;
+
+    color: var(--coliseu-green-dark);
+
+    font-size: 29px;
+    font-weight: 800;
+    letter-spacing: -.8px;
+}
+
+.hist-heading p {
+    margin: 0;
+
+    color: var(--coliseu-muted);
+
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+.hist-heading p strong {
+    color: var(--coliseu-green);
+    font-weight: 750;
+}
+
+
+/* =========================================
+   BOTÃO PRINCIPAL
+========================================= */
+
+.hist-btn-primary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+
+    padding: 13px 19px;
+
+    color: #fff;
+    background: var(--coliseu-red);
+
+    border: 1px solid var(--coliseu-red);
+    border-radius: 9px;
+
+    font-size: 12px;
+    font-weight: 700;
+
+    text-decoration: none;
+    white-space: nowrap;
+
+    transition: .2s ease;
+}
+
+.hist-btn-primary svg {
+    width: 17px;
+    height: 17px;
+}
+
+.hist-btn-primary:hover {
+    color: #fff;
+    background: var(--coliseu-red-dark);
+    border-color: var(--coliseu-red-dark);
+
+    transform: translateY(-2px);
+
+    box-shadow: 0 5px 14px rgba(169, 50, 26, .18);
+}
+
+
+/* =========================================
+   INDICADORES
+========================================= */
+
+.hist-stats {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+
+    gap: 16px;
+
+    margin-bottom: 25px;
+}
+
+.hist-stat-card {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+
+    min-height: 112px;
+    padding: 20px;
+
+    background: #fff;
+
+    border: 1px solid var(--coliseu-border);
+    border-radius: 11px;
+
+    transition: .2s ease;
+}
+
+.hist-stat-card:hover {
+    transform: translateY(-2px);
+
+    box-shadow: 0 7px 18px rgba(48, 25, 16, .06);
+}
+
+.hist-stat-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 48px;
+    height: 48px;
+
+    flex-shrink: 0;
+
+    border-radius: 10px;
+}
+
+.hist-stat-icon svg {
+    width: 22px;
+    height: 22px;
+}
+
+.hist-stat-icon.neutral {
+    color: var(--coliseu-green);
+    background: #EAF1E9;
+}
+
+.hist-stat-icon.entry {
+    color: var(--coliseu-green);
+    background: #E7F2E8;
+}
+
+.hist-stat-icon.exit {
+    color: var(--coliseu-red);
+    background: #F8EAE6;
+}
+
+.hist-stat-info {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.hist-stat-info span {
+    color: var(--coliseu-muted);
+
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.hist-stat-info strong {
+    color: var(--coliseu-green-dark);
+
+    font-size: 25px;
+    font-weight: 800;
+    line-height: 1.2;
+}
+
+.hist-stat-info small {
+    color: var(--coliseu-muted);
+    font-size: 11px;
+}
+
+.hist-stat-info .hist-entry-value {
+    color: var(--coliseu-green);
+}
+
+.hist-stat-info .hist-exit-value {
+    color: var(--coliseu-red);
+}
+
+
+/* =========================================
+   HISTÓRICO
+========================================= */
+
+.hist-history-card {
+    overflow: hidden;
+
+    background: #fff;
+
+    border: 1px solid var(--coliseu-border);
+    border-radius: 11px;
+}
+
+.hist-history-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    gap: 15px;
+
+    padding: 22px;
+
+    border-bottom: 1px solid var(--coliseu-border);
+}
+
+.hist-section-heading {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.hist-section-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 39px;
+    height: 39px;
+
+    flex-shrink: 0;
+
+    color: var(--coliseu-green);
+    background: #EAF1E9;
+
+    border-radius: 9px;
+}
+
+.hist-section-icon svg {
+    width: 19px;
+    height: 19px;
+}
+
+.hist-section-heading h2 {
+    margin: 0 0 4px;
+
+    color: var(--coliseu-green-dark);
+
+    font-size: 16px;
+    font-weight: 750;
+}
+
+.hist-section-heading p {
+    margin: 0;
+
+    color: var(--coliseu-muted);
+    font-size: 12px;
+}
+
+.hist-record-label {
+    padding: 7px 12px;
+
+    color: var(--coliseu-green);
+    background: #EAF1E9;
+
+    border-radius: 20px;
+
+    font-size: 11px;
+    font-weight: 700;
+
+    white-space: nowrap;
+}
+
+
+/* =========================================
+   TABELA
+========================================= */
+
+.hist-table-container {
+    width: 100%;
+    overflow-x: auto;
+}
+
+.hist-table {
+    width: 100%;
+
+    border-collapse: collapse;
+
+    text-align: left;
+    white-space: nowrap;
+}
+
+.hist-table thead {
+    background: #F7F4ED;
+}
+
+.hist-table th {
+    padding: 15px 16px;
+
+    color: #777D73;
+
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: .65px;
+    text-transform: uppercase;
+
+    border-bottom: 1px solid var(--coliseu-border);
+}
+
+.hist-table td {
+    padding: 15px 16px;
+
+    color: var(--coliseu-text);
+    font-size: 12px;
+
+    border-bottom: 1px solid #F0EDE6;
+}
+
+.hist-table tbody tr:last-child td {
+    border-bottom: none;
+}
+
+.hist-table tbody tr {
+    transition: background .2s ease;
+}
+
+.hist-table tbody tr:hover {
+    background: #FCFAF5;
+}
+
+
+/* =========================================
+   DATA
+========================================= */
+
+.hist-date-cell {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.hist-date-cell strong {
+    color: var(--coliseu-text);
+    font-size: 12px;
+}
+
+.hist-date-cell span {
+    color: var(--coliseu-muted);
+    font-size: 11px;
+}
+
+.hist-muted {
+    color: var(--coliseu-muted);
+}
+
+
+/* =========================================
+   BADGES
+========================================= */
+
+.hist-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+
+    padding: 6px 10px;
+
+    border-radius: 20px;
+
+    font-size: 11px;
+    font-weight: 750;
+}
+
+.hist-badge svg {
+    width: 14px;
+    height: 14px;
+}
+
+.hist-entry {
+    color: #27643A;
+    background: #E7F2E8;
+}
+
+.hist-exit {
+    color: var(--coliseu-red);
+    background: #F8EAE6;
+}
+
+
+/* =========================================
+   QUANTIDADES E VALORES
+========================================= */
+
+.hist-quantity {
+    color: var(--coliseu-text);
+    font-weight: 750;
+}
+
+.hist-price {
+    color: #687168;
+}
+
+.hist-total {
+    color: var(--coliseu-green-dark);
+    font-weight: 800;
+}
+
+
+/* =========================================
+   OBSERVAÇÃO E USUÁRIO
+========================================= */
+
+.hist-observation {
+    display: inline-block;
+
+    max-width: 180px;
+
+    overflow: hidden;
+    text-overflow: ellipsis;
+    vertical-align: middle;
+
+    color: var(--coliseu-muted);
+}
+
+.hist-user {
+    color: var(--coliseu-text);
+    font-weight: 600;
+}
+
+
+/* =========================================
+   ESTADO VAZIO
+========================================= */
+
+.hist-empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+
+    padding: 65px 20px;
+
+    text-align: center;
+}
+
+.hist-empty-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 65px;
+    height: 65px;
+
+    margin-bottom: 18px;
+
+    color: var(--coliseu-green);
+    background: #EAF1E9;
+
+    border-radius: 50%;
+}
+
+.hist-empty-icon svg {
+    width: 28px;
+    height: 28px;
+}
+
+.hist-empty h3 {
+    margin: 0 0 8px;
+
+    color: var(--coliseu-green-dark);
+
+    font-size: 16px;
+    font-weight: 800;
+}
+
+.hist-empty p {
+    margin: 0 0 20px;
+
+    color: var(--coliseu-muted);
+    font-size: 12px;
+}
+
+.hist-empty-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+
+    padding: 11px 16px;
+
+    color: #fff;
+    background: var(--coliseu-red);
+
+    border-radius: 8px;
+
+    font-size: 12px;
+    font-weight: 700;
+
+    text-decoration: none;
+
+    transition: .2s ease;
+}
+
+.hist-empty-link:hover {
+    color: #fff;
+    background: var(--coliseu-red-dark);
+}
+
+.hist-empty-link svg {
+    width: 15px;
+    height: 15px;
+}
+
+
+/* =========================================
+   RODAPÉ DA TABELA
+========================================= */
+
+.hist-table-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    gap: 15px;
+
+    padding: 15px 20px;
+
+    background: #FCFAF5;
+
+    border-top: 1px solid var(--coliseu-border);
+
+    color: var(--coliseu-muted);
+
+    font-size: 10px;
+    font-weight: 600;
+}
+
+.hist-table-footer strong {
+    color: var(--coliseu-red);
+}
+
+
+/* =========================================
+   VOLTAR AO PRODUTO
+========================================= */
+
+.hist-back-area {
+    margin-top: 22px;
+}
+
+.hist-back-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+
+    color: var(--coliseu-green);
+
+    font-size: 12px;
+    font-weight: 700;
+
+    text-decoration: none;
+
+    transition: .2s ease;
+}
+
+.hist-back-link svg {
+    width: 16px;
+    height: 16px;
+}
+
+.hist-back-link:hover {
+    color: var(--coliseu-red);
+    transform: translateX(-3px);
+}
+
+
+/* =========================================
+   RESPONSIVIDADE
+========================================= */
+
+@media (max-width: 900px) {
+
+    .hist-container {
+        padding: 25px;
+    }
+
+    .hist-stats {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+}
+
+
+@media (max-width: 650px) {
+
+    .hist-page {
+        padding: 18px 12px 30px;
+    }
+
+    .hist-container {
+        padding: 20px 15px;
+        border-radius: 12px;
+    }
+
+    .hist-header {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 18px;
+    }
+
+    .hist-heading h1 {
+        font-size: 25px;
+    }
+
+    .hist-heading p {
+        font-size: 12px;
+    }
+
+    .hist-btn-primary {
+        width: 100%;
+    }
+
+    .hist-stats {
+        grid-template-columns: 1fr;
+        gap: 10px;
+    }
+
+    .hist-stat-card {
+        min-height: 90px;
+        padding: 15px;
+    }
+
+    .hist-history-header {
+        align-items: flex-start;
+        flex-direction: column;
+        padding: 18px;
+    }
+
+    .hist-section-heading h2 {
+        font-size: 14px;
+    }
+
+    .hist-table {
+        min-width: 900px;
+    }
+
+    .hist-table th,
+    .hist-table td {
+        padding: 13px 12px;
+    }
+
+    .hist-table-footer {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 7px;
+        padding: 15px;
+    }
+
+}
+
+
+@media (max-width: 380px) {
+
+    .hist-container {
+        padding: 16px 12px;
+    }
+
+    .hist-heading h1 {
+        font-size: 23px;
+    }
+
+    .hist-stat-info strong {
+        font-size: 22px;
+    }
+
+}

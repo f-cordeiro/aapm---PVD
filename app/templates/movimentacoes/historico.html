@@ -1,82 +1,312 @@
+
 {% extends "base.html" %}
 
 {% block title %}Histórico — {{ produto.nome }}{% endblock %}
 
+{% block extra_css %}
+<link rel="stylesheet" href="/static/movimentacoes-css/historico_move.css">
+{% endblock %}
+
 {% block content %}
-    <!-- Envolvi em uma div container básica para não ficar colado nas bordas da tela -->
-    <div style="background-color: #f2f2f2; padding: 30px; border-radius: 24px; box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05); max-width: 1000px; margin: 0 auto;">
-        
-        <h1 style="color: #000000; font-weight: 800; margin-bottom: 20px;">Histórico — {{ produto.nome }}</h1>
-        
-        <!-- Resumo do produto -->
-        <table border="1" cellpadding="8" style="width: 100%; margin-bottom: 20px; border-collapse: collapse;">
-            <tr>
-                <td><strong>Estoque atual</strong></td>
-                <td>{{ produto.estoque_atual }}</td>
-            </tr>
-            <tr>
-                <td><strong>Total de entradas</strong></td>
-                <td style="color:green">+ {{ total_entradas }}</td>
-            </tr>
-            <tr>
-                <td><strong>Total de saídas</strong></td>
-                <td style="color:red">- {{ total_saidas }}</td>
-            </tr>
-        </table>
 
-        <div style="margin-bottom: 20px;">
-            <a href="/movimentacoes/nova?produto_id={{ produto.id }}" style="text-decoration: none; font-weight: bold; color: #0d417a;">
-                + Registrar nova movimentação
+<main class="hist-page">
+
+    <div class="hist-container">
+
+        <!-- CABEÇALHO -->
+        <header class="hist-header">
+
+            <div class="hist-heading">
+
+                <span class="hist-eyebrow">
+                    PIZZARIA COLISEU · CONTROLE DE ESTOQUE
+                </span>
+
+                <h1>Histórico do produto</h1>
+
+                <p>
+                    Acompanhe todas as movimentações de
+                    <strong>{{ produto.nome }}</strong>.
+                </p>
+
+            </div>
+
+            <a href="/movimentacoes/nova?produto_id={{ produto.id }}"
+               class="hist-btn-primary">
+
+                <i data-lucide="plus"></i>
+                Registrar movimentação
+
             </a>
-        </div>
 
-        <!-- Histórico de movimentações -->
-        <table border="1" cellpadding="8" style="width: 100%; border-collapse: collapse;">
-            <thead style="background-color: #e5e5e5;">
-                <tr>
-                    <th>Data</th>
-                    <th>Tipo</th>
-                    <th>Quantidade</th>
-                    <th>Preço unit.</th>
-                    <th>Total</th>
-                    <th>Observação</th>
-                    <th>Registrado por</th>
-                </tr>
-            </thead>
-            <tbody>
-                {% for m in movimentacoes %}
-                <tr>
-                    <td>{{ m.criado_em.strftime('%d/%m/%Y %H:%M') }}</td>
-                    <td>
-                        {% if m.tipo.value == 'entrada' %}
-                            <span style="color:green; font-weight: bold;">▲ Entrada</span>
-                        {% else %}
-                            <span style="color:red; font-weight: bold;">▼ Saída</span>
+        </header>
+
+
+        <!-- RESUMO DO ESTOQUE -->
+        <section class="hist-stats">
+
+            <div class="hist-stat-card">
+
+                <div class="hist-stat-icon neutral">
+                    <i data-lucide="package"></i>
+                </div>
+
+                <div class="hist-stat-info">
+                    <span>Estoque atual</span>
+
+                    <strong>
+                        {{ produto.estoque_atual }}
+                    </strong>
+
+                    <small>Unidades disponíveis</small>
+                </div>
+
+            </div>
+
+
+            <div class="hist-stat-card">
+
+                <div class="hist-stat-icon entry">
+                    <i data-lucide="trending-up"></i>
+                </div>
+
+                <div class="hist-stat-info">
+                    <span>Total de entradas</span>
+
+                    <strong class="hist-entry-value">
+                        + {{ total_entradas }}
+                    </strong>
+
+                    <small>Unidades recebidas</small>
+                </div>
+
+            </div>
+
+
+            <div class="hist-stat-card">
+
+                <div class="hist-stat-icon exit">
+                    <i data-lucide="trending-down"></i>
+                </div>
+
+                <div class="hist-stat-info">
+                    <span>Total de saídas</span>
+
+                    <strong class="hist-exit-value">
+                        - {{ total_saidas }}
+                    </strong>
+
+                    <small>Unidades retiradas</small>
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- HISTÓRICO -->
+        <section class="hist-history-card">
+
+            <div class="hist-history-header">
+
+                <div class="hist-section-heading">
+
+                    <div class="hist-section-icon">
+                        <i data-lucide="history"></i>
+                    </div>
+
+                    <div>
+                        <h2>Movimentações registradas</h2>
+
+                        <p>
+                            Histórico completo de entradas e saídas deste produto.
+                        </p>
+                    </div>
+
+                </div>
+
+                <span class="hist-record-label">
+                    {{ movimentacoes|length }} registros
+                </span>
+
+            </div>
+
+
+            <!-- TABELA -->
+            <div class="hist-table-container">
+
+                <table class="hist-table">
+
+                    <thead>
+                        <tr>
+                            <th>Data e horário</th>
+                            <th>Tipo</th>
+                            <th>Quantidade</th>
+                            <th>Preço unitário</th>
+                            <th>Valor total</th>
+                            <th>Observação</th>
+                            <th>Responsável</th>
+                        </tr>
+                    </thead>
+
+
+                    <tbody>
+
+                        {% for m in movimentacoes %}
+
+                        <tr>
+
+                            <td>
+                                {% if m.criado_em %}
+
+                                <div class="hist-date-cell">
+
+                                    <strong>
+                                        {{ m.criado_em.strftime('%d/%m/%Y') }}
+                                    </strong>
+
+                                    <span>
+                                        {{ m.criado_em.strftime('%H:%M') }}
+                                    </span>
+
+                                </div>
+
+                                {% else %}
+
+                                <span class="hist-muted">—</span>
+
+                                {% endif %}
+                            </td>
+
+
+                            <td>
+
+                                {% if m.tipo.value == 'entrada' %}
+
+                                <span class="hist-badge hist-entry">
+                                    <i data-lucide="arrow-down-left"></i>
+                                    Entrada
+                                </span>
+
+                                {% else %}
+
+                                <span class="hist-badge hist-exit">
+                                    <i data-lucide="arrow-up-right"></i>
+                                    Saída
+                                </span>
+
+                                {% endif %}
+
+                            </td>
+
+
+                            <td>
+                                <strong class="hist-quantity">
+                                    {{ m.quantidade }} un.
+                                </strong>
+                            </td>
+
+
+                            <td class="hist-price">
+                                R$ {{ "%.2f"|format(m.preco_unitario) }}
+                            </td>
+
+
+                            <td>
+                                <strong class="hist-total">
+                                    R$ {{ "%.2f"|format(m.valor_total) }}
+                                </strong>
+                            </td>
+
+
+                            <td>
+                                <span class="hist-observation"
+                                      title="{{ m.observacao or '' }}">
+                                    {{ m.observacao or "—" }}
+                                </span>
+                            </td>
+
+
+                            <td>
+                                <span class="hist-user">
+                                    {{ m.usuario.nome if m.usuario else "—" }}
+                                </span>
+                            </td>
+
+                        </tr>
+
+                        {% endfor %}
+
+
+                        {% if not movimentacoes %}
+
+                        <tr>
+                            <td colspan="7">
+
+                                <div class="hist-empty">
+
+                                    <div class="hist-empty-icon">
+                                        <i data-lucide="clipboard-list"></i>
+                                    </div>
+
+                                    <h3>Nenhuma movimentação registrada</h3>
+
+                                    <p>
+                                        Este produto ainda não possui entradas ou saídas no histórico.
+                                    </p>
+
+                                    <a href="/movimentacoes/nova?produto_id={{ produto.id }}"
+                                       class="hist-empty-link">
+
+                                        <i data-lucide="plus"></i>
+                                        Registrar primeira movimentação
+
+                                    </a>
+
+                                </div>
+
+                            </td>
+                        </tr>
+
                         {% endif %}
-                    </td>
-                    <td>{{ m.quantidade }}</td>
-                    <td>R$ {{ "%.2f"|format(m.preco_unitario) }}</td>
-                    <td>R$ {{ "%.2f"|format(m.valor_total) }}</td>
-                    <td>{{ m.observacao or "—" }}</td>
-                    <td>{{ m.usuario.nome if m.usuario else "—" }}</td>
-                </tr>
-                {% endfor %}
 
-                {% if not movimentacoes %}
-                <tr>
-                    <td colspan="7" style="text-align:center; padding: 20px;">
-                        Nenhuma movimentação registrada.
-                    </td>
-                </tr>
-                {% endif %}
-            </tbody>
-        </table>
+                    </tbody>
 
-        <div style="margin-top: 30px;">
-            <a href="/produtos/{{ produto.id }}" style="text-decoration: none; color: #555;">
-                ← Voltar ao produto
+                </table>
+
+            </div>
+
+
+            <!-- RODAPÉ -->
+            <footer class="hist-table-footer">
+
+                <span>
+                    Histórico individual do produto.
+                </span>
+
+                <span>
+                    COLISEU <strong>•</strong> CONTROLE DE ESTOQUE
+                </span>
+
+            </footer>
+
+        </section>
+
+
+        <!-- VOLTAR -->
+        <div class="hist-back-area">
+
+            <a href="/produtos/{{ produto.id }}" class="hist-back-link">
+
+                <i data-lucide="arrow-left"></i>
+                Voltar ao produto
+
             </a>
+
         </div>
-        
+
     </div>
+
+</main>
+
 {% endblock %}

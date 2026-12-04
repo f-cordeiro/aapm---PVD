@@ -1,158 +1,503 @@
+
 {% extends "base.html" %}
 
-{% block title %}Nova Movimentação — AAPM SENAI{% endblock %}
+{% block title %}Nova Movimentação — Pizzaria Coliseu{% endblock %}
 
 {% block extra_css %}
-    <link rel="stylesheet" href="/static/form_move.css">
+<link rel="stylesheet" href="/static/form_move.css">
 {% endblock %}
 
 {% block content %}
-    <div class="container">
-        <h1 class="title">Registrar movimentação</h1>
 
-        {% if erro %}
-            <div class="alert-error">{{ erro }}</div>
-        {% endif %}
+<main class="form-mov-page">
 
-        <form action="/movimentacoes/nova" method="post" class="form-container">
+    <div class="form-mov-container">
 
-            <div class="form-group">
-                <label for="select-produto" class="form-label">Produto</label>
-                <select name="produto_id" required id="select-produto" class="form-select">
-                    <option value="">Selecione...</option>
-                    {% for p in produtos %}
-                        <option value="{{ p.id }}"
-                                data-estoque="{{ p.estoque_atual }}"
-                                data-preco="{{ p.preco }}"
-                            {{ 'selected' if produto_id == p.id else '' }}>
-                            {{ p.nome }} — estoque: {{ p.estoque_atual }}
-                        </option>
-                    {% endfor %}
-                </select>
-                <p id="info-estoque" class="info-badge" style="display:none">
-                    Estoque atual: <strong id="valor-estoque">0</strong>
+        <!-- CABEÇALHO -->
+        <header class="form-mov-header">
+
+            <div class="form-mov-heading">
+
+                <span class="form-mov-eyebrow">
+                    PIZZARIA COLISEU · CONTROLE DE ESTOQUE
+                </span>
+
+                <h1>Registrar movimentação</h1>
+
+                <p>
+                    Registre entradas e saídas para manter seu estoque atualizado.
                 </p>
+
             </div>
 
-            <div class="form-group">
-                <label for="select-tipo" class="form-label">Tipo de Movimentação</label>
-                <select name="tipo" required id="select-tipo" class="form-select">
-                    <option value="">Selecione...</option>
-                    {% for t in tipos %}
-                        <option value="{{ t.value }}">
-                            {{ "▲ Entrada" if t.value == 'entrada' else "▼ Saída" }}
-                        </option>
-                    {% endfor %}
-                </select>
+            <div class="form-mov-header-icon">
+                <i data-lucide="package-plus"></i>
             </div>
 
-            <div class="form-row">
-                <div class="form-group">
-                    <label for="input-quantidade" class="form-label">Quantidade</label>
-                    <input type="number"
-                           name="quantidade"
-                           min="1"
-                           required
-                           id="input-quantidade"
-                           class="form-input"
-                           placeholder="0">
+        </header>
+
+
+        <!-- FORMULÁRIO -->
+        <section class="form-mov-card">
+
+            <div class="form-mov-section-heading">
+
+                <div class="form-mov-section-icon">
+                    <i data-lucide="clipboard-list"></i>
                 </div>
 
-                <div class="form-group">
-                    <label for="input-preco" class="form-label">Preço unitário (R$)</label>
-                    <input type="number"
-                           name="preco_unitario"
-                           step="0.01"
-                           min="0"
-                           required
-                           id="input-preco"
-                           class="form-input"
-                           placeholder="0,00">
+                <div>
+                    <h2>Dados da movimentação</h2>
+                    <p>Preencha as informações abaixo para continuar.</p>
                 </div>
+
             </div>
 
-            <div id="info-subtotal" class="subtotal-card" style="display:none">
-                <span>Subtotal calculado:</span>
-                <strong id="valor-subtotal">R$ 0,00</strong>
-            </div>
 
-            <div class="form-group">
-                <label for="input-obs" class="form-label">Observação (opcional)</label>
-                <input type="text"
-                       name="observacao"
-                       id="input-obs"
-                       maxlength="255"
-                       class="form-input"
-                       placeholder="Ex: Compra fornecedor X, Venda balcão...">
+            {% if erro %}
+            <div class="form-mov-alert">
+                <i data-lucide="alert-circle"></i>
+                <span>{{ erro }}</span>
             </div>
+            {% endif %}
 
-            <div class="form-actions">
-                <button type="submit" class="btn-primary">Registrar</button>
-                <a href="/movimentacoes" class="btn-outline">Cancelar</a>
-            </div>
 
-        </form>
+            <form action="/movimentacoes/nova"
+                  method="post"
+                  class="form-mov-form"
+                  id="movementForm">
+
+                <!-- PRODUTO -->
+                <div class="form-mov-group">
+
+                    <label for="select-produto">
+                        Produto
+                        <span class="required">*</span>
+                    </label>
+
+                    <div class="form-mov-input-wrapper">
+                        <i data-lucide="package"></i>
+
+                        <select name="produto_id"
+                                required
+                                id="select-produto"
+                                class="form-mov-input">
+
+                            <option value="">Selecione um produto...</option>
+
+                            {% for p in produtos %}
+                            <option value="{{ p.id }}"
+                                    data-estoque="{{ p.estoque_atual }}"
+                                    data-preco="{{ p.preco }}"
+                                {{ 'selected' if produto_id == p.id else '' }}>
+
+                                {{ p.nome }} — estoque: {{ p.estoque_atual }}
+
+                            </option>
+                            {% endfor %}
+
+                        </select>
+                    </div>
+
+                    <div id="info-estoque" class="form-mov-stock" style="display:none">
+
+                        <i data-lucide="warehouse"></i>
+
+                        <span>
+                            Estoque atual:
+                            <strong id="valor-estoque">0</strong>
+                            unidades
+                        </span>
+
+                    </div>
+
+                </div>
+
+
+                <!-- TIPO -->
+                <div class="form-mov-group">
+
+                    <label for="select-tipo">
+                        Tipo de movimentação
+                        <span class="required">*</span>
+                    </label>
+
+                    <div class="form-mov-input-wrapper">
+                        <i data-lucide="arrow-left-right"></i>
+
+                        <select name="tipo"
+                                required
+                                id="select-tipo"
+                                class="form-mov-input">
+
+                            <option value="">Selecione o tipo...</option>
+
+                            {% for t in tipos %}
+                            <option value="{{ t.value }}">
+                                {{ "▲ Entrada" if t.value == 'entrada' else "▼ Saída" }}
+                            </option>
+                            {% endfor %}
+
+                        </select>
+                    </div>
+
+                    <p class="form-mov-help">
+                        Escolha se o produto está entrando ou saindo do estoque.
+                    </p>
+
+                </div>
+
+
+                <!-- QUANTIDADE E PREÇO -->
+                <div class="form-mov-row">
+
+                    <div class="form-mov-group">
+
+                        <label for="input-quantidade">
+                            Quantidade
+                            <span class="required">*</span>
+                        </label>
+
+                        <div class="form-mov-input-wrapper">
+                            <i data-lucide="hash"></i>
+
+                            <input type="number"
+                                   name="quantidade"
+                                   min="1"
+                                   step="1"
+                                   required
+                                   id="input-quantidade"
+                                   class="form-mov-input"
+                                   placeholder="Ex: 10">
+                        </div>
+
+                    </div>
+
+
+                    <div class="form-mov-group">
+
+                        <label for="input-preco">
+                            Preço unitário (R$)
+                            <span class="required">*</span>
+                        </label>
+
+                        <div class="form-mov-input-wrapper">
+                            <i data-lucide="wallet"></i>
+
+                            <input type="number"
+                                   name="preco_unitario"
+                                   step="0.01"
+                                   min="0"
+                                   required
+                                   id="input-preco"
+                                   class="form-mov-input"
+                                   placeholder="0,00">
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+                <!-- SUBTOTAL -->
+                <div id="info-subtotal" class="form-mov-subtotal" style="display:none">
+
+                    <div class="form-mov-subtotal-info">
+
+                        <div class="form-mov-subtotal-icon">
+                            <i data-lucide="calculator"></i>
+                        </div>
+
+                        <div>
+                            <span>Resumo financeiro</span>
+                            <small>Quantidade × preço unitário</small>
+                        </div>
+
+                    </div>
+
+                    <div class="form-mov-subtotal-value">
+                        <span>Subtotal calculado</span>
+                        <strong id="valor-subtotal">R$ 0,00</strong>
+                    </div>
+
+                </div>
+
+
+                <!-- OBSERVAÇÃO -->
+                <div class="form-mov-group">
+
+                    <label for="input-obs">
+                        Observação
+                        <span class="optional">(opcional)</span>
+                    </label>
+
+                    <div class="form-mov-input-wrapper">
+                        <i data-lucide="message-square"></i>
+
+                        <input type="text"
+                               name="observacao"
+                               id="input-obs"
+                               maxlength="255"
+                               class="form-mov-input"
+                               placeholder="Ex: Compra fornecedor, reposição de estoque...">
+                    </div>
+
+                    <p class="form-mov-help">
+                        Utilize este campo para adicionar detalhes sobre a movimentação.
+                    </p>
+
+                </div>
+
+
+                <!-- AÇÕES -->
+                <div class="form-mov-actions">
+
+                    <a href="/movimentacoes" class="form-mov-btn-outline">
+                        <i data-lucide="x"></i>
+                        Cancelar
+                    </a>
+
+                    <button type="submit" class="form-mov-btn-primary">
+                        <i data-lucide="check-circle"></i>
+                        Registrar movimentação
+                    </button>
+
+                </div>
+
+            </form>
+
+        </section>
+
+
+        <!-- RODAPÉ -->
+        <footer class="form-mov-footer">
+            <span>
+                <i data-lucide="shield-check"></i>
+                Confira os dados antes de confirmar o registro.
+            </span>
+
+            <span>COLISEU <strong>•</strong> ESTOQUE</span>
+        </footer>
+
     </div>
 
-    <!-- Modal de Confirmação em estilo SENAI -->
-    <div id="confirmModal" class="modal-overlay">
-        <div class="modal-card">
-            <div class="modal-icon">⚠️</div>
-            <h3 class="modal-title">Confirmar Movimentação</h3>
-            <p class="modal-text">Deseja realmente registrar esta movimentação de estoque?</p>
+</main>
 
-            <div class="modal-actions">
-                <button type="button" id="btnCancel" class="btn-cancel">Cancelar</button>
-                <button type="button" id="btnConfirm" class="btn-confirm">Confirmar</button>
-            </div>
+
+<!-- MODAL DE CONFIRMAÇÃO -->
+<div id="confirmModal" class="form-mov-modal-overlay">
+
+    <div class="form-mov-modal-card">
+
+        <div class="form-mov-modal-icon">
+            <i data-lucide="clipboard-check"></i>
         </div>
+
+        <h3>Confirmar movimentação?</h3>
+
+        <p>
+            Deseja realmente registrar esta movimentação de estoque?
+        </p>
+
+        <div class="form-mov-modal-summary" id="modalSummary">
+            Confira os dados antes de continuar.
+        </div>
+
+        <div class="form-mov-modal-actions">
+
+            <button type="button"
+                    id="btnCancel"
+                    class="form-mov-modal-cancel">
+                Voltar
+            </button>
+
+            <button type="button"
+                    id="btnConfirm"
+                    class="form-mov-modal-confirm">
+                Confirmar registro
+            </button>
+
+        </div>
+
     </div>
+
+</div>
+
 {% endblock %}
 
+
 {% block scripts %}
-    <script>
-        const selectProduto  = document.getElementById('select-produto');
-        const inputQuantidade = document.getElementById('input-quantidade');
-        const inputPreco     = document.getElementById('input-preco');
-        const infoEstoque    = document.getElementById('info-estoque');
-        const valorEstoque   = document.getElementById('valor-estoque');
-        const infoSubtotal   = document.getElementById('info-subtotal');
-        const valorSubtotal  = document.getElementById('valor-subtotal');
+<script>
 
-        selectProduto.addEventListener('change', function () {
-            const option = this.options[this.selectedIndex];
-            const estoque = option.dataset.estoque;
-            const preco   = option.dataset.preco;
+    const selectProduto = document.getElementById('select-produto');
+    const selectTipo = document.getElementById('select-tipo');
 
-            if (estoque !== undefined) {
-                valorEstoque.textContent = estoque;
-                infoEstoque.style.display = 'inline-block';
+    const inputQuantidade = document.getElementById('input-quantidade');
+    const inputPreco = document.getElementById('input-preco');
 
+    const infoEstoque = document.getElementById('info-estoque');
+    const valorEstoque = document.getElementById('valor-estoque');
+
+    const infoSubtotal = document.getElementById('info-subtotal');
+    const valorSubtotal = document.getElementById('valor-subtotal');
+
+    const movementForm = document.getElementById('movementForm');
+
+    const confirmModal = document.getElementById('confirmModal');
+    const btnCancel = document.getElementById('btnCancel');
+    const btnConfirm = document.getElementById('btnConfirm');
+
+    const modalSummary = document.getElementById('modalSummary');
+
+
+    // =====================================
+    // ATUALIZAR INFORMAÇÕES DO PRODUTO
+    // =====================================
+
+    function atualizarProduto() {
+
+        const option = selectProduto.options[selectProduto.selectedIndex];
+
+        const estoque = option.dataset.estoque;
+        const preco = option.dataset.preco;
+
+        if (estoque !== undefined && estoque !== '') {
+
+            valorEstoque.textContent = estoque;
+            infoEstoque.style.display = 'flex';
+
+            if (preco !== undefined && preco !== '') {
                 inputPreco.value = parseFloat(preco).toFixed(2);
-            } else {
-                infoEstoque.style.display = 'none';
             }
 
-            atualizarSubtotal();
-        });
+        } else {
 
-        function atualizarSubtotal() {
-            const qtd   = parseFloat(inputQuantidade.value) || 0;
-            const preco = parseFloat(inputPreco.value) || 0;
-            const total = qtd * preco;
+            infoEstoque.style.display = 'none';
 
-            if (qtd > 0 && preco > 0) {
-                valorSubtotal.textContent = total.toLocaleString('pt-BR', {
-                    style: 'currency',
-                    currency: 'BRL'
-                });
-                infoSubtotal.style.display = 'flex';
-            } else {
-                infoSubtotal.style.display = 'none';
-            }
         }
 
-        inputQuantidade.addEventListener('input', atualizarSubtotal);
-        inputPreco.addEventListener('input', atualizarSubtotal);
-    </script>
+        atualizarSubtotal();
+    }
+
+
+    // =====================================
+    // CALCULAR SUBTOTAL
+    // =====================================
+
+    function atualizarSubtotal() {
+
+        const quantidade = parseFloat(inputQuantidade.value) || 0;
+        const preco = parseFloat(inputPreco.value) || 0;
+
+        const total = quantidade * preco;
+
+        if (quantidade > 0 && preco >= 0 && inputPreco.value !== '') {
+
+            valorSubtotal.textContent = total.toLocaleString('pt-BR', {
+                style: 'currency',
+                currency: 'BRL'
+            });
+
+            infoSubtotal.style.display = 'flex';
+
+        } else {
+
+            infoSubtotal.style.display = 'none';
+
+        }
+
+    }
+
+
+    // =====================================
+    // EVENTOS DOS CAMPOS
+    // =====================================
+
+    selectProduto.addEventListener('change', atualizarProduto);
+
+    inputQuantidade.addEventListener('input', atualizarSubtotal);
+
+    inputPreco.addEventListener('input', atualizarSubtotal);
+
+
+    // Atualiza os dados caso o produto já venha selecionado
+    atualizarProduto();
+
+
+    // =====================================
+    // ABRIR MODAL DE CONFIRMAÇÃO
+    // =====================================
+
+    movementForm.addEventListener('submit', function(event) {
+
+        event.preventDefault();
+
+        if (!movementForm.reportValidity()) {
+            return;
+        }
+
+        const produto = selectProduto.options[selectProduto.selectedIndex].text;
+        const tipo = selectTipo.value === 'entrada' ? 'Entrada' : 'Saída';
+
+        const quantidade = inputQuantidade.value;
+        const total = parseFloat(inputQuantidade.value) * parseFloat(inputPreco.value);
+
+        modalSummary.innerHTML = `
+            <div><span>Produto</span><strong>${produto}</strong></div>
+            <div><span>Movimentação</span><strong>${tipo}</strong></div>
+            <div><span>Quantidade</span><strong>${quantidade} unidades</strong></div>
+            <div><span>Valor total</span><strong>${total.toLocaleString('pt-BR', {
+                style: 'currency',
+                currency: 'BRL'
+            })}</strong></div>
+        `;
+
+        confirmModal.classList.add('active');
+
+    });
+
+
+    // =====================================
+    // CANCELAR CONFIRMAÇÃO
+    // =====================================
+
+    btnCancel.addEventListener('click', function() {
+        confirmModal.classList.remove('active');
+    });
+
+
+    // =====================================
+    // CONFIRMAR E ENVIAR FORMULÁRIO
+    // =====================================
+
+    btnConfirm.addEventListener('click', function() {
+
+        btnConfirm.disabled = true;
+        btnConfirm.textContent = 'Registrando...';
+
+        movementForm.submit();
+
+    });
+
+
+    // Fechar clicando fora do modal
+    confirmModal.addEventListener('click', function(event) {
+
+        if (event.target === confirmModal) {
+            confirmModal.classList.remove('active');
+        }
+
+    });
+
+
+    // Fechar modal com ESC
+    document.addEventListener('keydown', function(event) {
+
+        if (event.key === 'Escape') {
+            confirmModal.classList.remove('active');
+        }
+
+    });
+
+</script>
 {% endblock %}

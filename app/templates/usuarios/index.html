@@ -1,130 +1,528 @@
-<escape>{% extends "base.html" %}
 
-{% block title %}Usuários | PDV AAPM{% endblock %}
+{% extends "base.html" %}
+
+{% block title %}Usuários | Pizzaria Coliseu{% endblock %}
 
 {% block styles %}
-
 <link rel="stylesheet" href="/static/usuarios-css/index.css">
 {% endblock %}
 
 {% block content %}
 
-<section class="content-card">
-    <div class="page-header">
-        <div>
-            <h1>Gerenciamento de usuários</h1>
-            <p>Cadastre funcionários e gerencie seus acessos ao sistema.</p>
+<section class="usuarios-page">
+    <div class="usuarios-container">
+
+        <!-- CABEÇALHO -->
+        <header class="usuarios-header">
+            <div class="header-info">
+                <span class="header-eyebrow">
+                    <i data-lucide="shield-check"></i>
+                    Administração
+                </span>
+
+                <h1>Usuários</h1>
+
+                <p>
+                    Gerencie os acessos, permissões e contas da sua equipe.
+                </p>
+            </div>
+
+            <a href="/usuarios/novo" class="btn-novo-usuario">
+                <i data-lucide="user-plus"></i>
+                <span>Novo usuário</span>
+            </a>
+        </header>
+
+        <!-- MENSAGENS -->
+        {% if request.query_params.get('criado') == 'ok' %}
+            <div class="alerta alerta-sucesso">
+                <i data-lucide="check-circle"></i>
+                Usuário cadastrado com sucesso!
+            </div>
+
+        {% elif request.query_params.get('editado') == 'ok' %}
+            <div class="alerta alerta-sucesso">
+                <i data-lucide="check-circle"></i>
+                Usuário atualizado com sucesso!
+            </div>
+
+        {% elif request.query_params.get('ativado') == 'ok' %}
+            <div class="alerta alerta-sucesso">
+                <i data-lucide="user-check"></i>
+                Operador ativado com sucesso!
+            </div>
+
+        {% elif request.query_params.get('desativado') == 'ok' %}
+            <div class="alerta alerta-sucesso">
+                <i data-lucide="user-x"></i>
+                Operador desativado com sucesso!
+            </div>
+
+        {% elif request.query_params.get('erro') == 'admin_protegido' %}
+            <div class="alerta alerta-erro">
+                <i data-lucide="shield-alert"></i>
+                Contas de administrador são protegidas e não podem ter o status alterado.
+            </div>
+
+        {% elif request.query_params.get('erro') == 'autoproprio' %}
+            <div class="alerta alerta-erro">
+                <i data-lucide="shield-alert"></i>
+                Você não pode desativar sua própria conta.
+            </div>
+
+        {% elif request.query_params.get('erro') == 'nao_encontrado' %}
+            <div class="alerta alerta-erro">
+                <i data-lucide="alert-circle"></i>
+                O usuário solicitado não foi encontrado.
+            </div>
+        {% endif %}
+
+        <!-- INDICADORES -->
+        <div class="usuarios-indicadores">
+
+            <article class="indicador-card">
+                <div class="indicador-icone indicador-total">
+                    <i data-lucide="users"></i>
+                </div>
+
+                <div class="indicador-conteudo">
+                    <span>Total de usuários</span>
+                    <strong>{{ total_usuarios }}</strong>
+                </div>
+            </article>
+
+            <article class="indicador-card">
+                <div class="indicador-icone indicador-seguranca">
+                    <i data-lucide="shield-check"></i>
+                </div>
+
+                <div class="indicador-conteudo">
+                    <span>Controle de acesso</span>
+                    <strong>Administrativo</strong>
+                </div>
+            </article>
+
+            <article class="indicador-card">
+                <div class="indicador-icone indicador-operadores">
+                    <i data-lucide="user-round"></i>
+                </div>
+
+                <div class="indicador-conteudo">
+                    <span>Contas protegidas</span>
+                    <strong>Administradores</strong>
+                </div>
+            </article>
+
         </div>
 
-```
-    <a href="/usuarios/novo" class="btn btn-primary">
-        + Novo usuário
-    </a>
-</div>
+        <!-- LISTAGEM -->
+        <div class="usuarios-lista-card">
 
-{% if request.query_params.get('criado') == 'ok' %}
-    <div class="alert success">Usuário cadastrado com sucesso!</div>
-{% elif request.query_params.get('editado') == 'ok' %}
-    <div class="alert success">Usuário atualizado com sucesso!</div>
-{% elif request.query_params.get('erro') == 'autoproprio' %}
-    <div class="alert error">Você não pode desativar sua própria conta.</div>
-{% endif %}
+            <div class="lista-header">
+                <div class="lista-titulo">
+                    <h2>Equipe cadastrada</h2>
+                    <p>Consulte e gerencie os usuários do sistema.</p>
+                </div>
 
-<form method="get" action="/usuarios/" class="filter-bar">
-    <input
-        type="search"
-        name="busca"
-        placeholder="Buscar usuários..."
-        value="{{ request.query_params.get('busca', '') }}"
-        aria-label="Buscar usuários"
-    >
+                <form method="get" action="/usuarios/" class="busca-usuarios">
+                    <i data-lucide="search"></i>
 
-    <button type="submit" class="btn btn-primary">Buscar</button>
-    <a href="/usuarios/" class="btn btn-outline">Limpar</a>
-</form>
+                    <input
+                        type="search"
+                        name="busca"
+                        placeholder="Buscar por nome ou e-mail..."
+                        value="{{ busca }}"
+                    >
 
-<div class="table-wrapper">
-    <table>
-        <thead>
-            <tr>
-                <th>Usuário</th>
-                <th>E-mail</th>
-                <th>Perfil</th>
-                <th>Status</th>
-                <th>Data de cadastro</th>
-                <th class="actions-heading">Ações</th>
-            </tr>
-        </thead>
+                    {% if busca %}
+                        <a href="/usuarios/" class="limpar-busca" title="Limpar busca">
+                            <i data-lucide="x"></i>
+                        </a>
+                    {% endif %}
 
-        <tbody>
-            {% for item in usuarios %}
-            <tr>
-                <td>
-                    <div class="person-cell">
-                        <div class="person-avatar">
-                            {{ item.nome[:1]|upper }}
-                        </div>
-                        <strong>{{ item.nome }}</strong>
-                    </div>
-                </td>
+                    <button type="submit" aria-label="Pesquisar">
+                        Buscar
+                    </button>
+                </form>
+            </div>
 
-                <td>{{ item.email }}</td>
+            <div class="table-responsive">
+                <table class="usuarios-table">
+                    <thead>
+                        <tr>
+                            <th>Usuário</th>
+                            <th>E-mail</th>
+                            <th>Perfil</th>
+                            <th>Status</th>
+                            <th>Cadastro</th>
+                            <th class="coluna-acoes">Ações</th>
+                        </tr>
+                    </thead>
 
-                <td>
-                    <span class="role-badge {{ 'role-admin' if item.role == 'admin' else 'role-operator' }}">
-                        {{ 'Administrador' if item.role == 'admin' else 'Operador' }}
-                    </span>
-                </td>
+                    <tbody>
+                        {% for item in usuarios %}
+                        <tr>
+                            <!-- USUÁRIO -->
+                            <td>
+                                <div class="usuario-identidade">
+                                    <div class="usuario-avatar">
+                                        {{ item.nome[:1]|upper }}
+                                    </div>
 
-                <td>
-                    <span class="status-badge {{ 'status-active' if item.ativo else 'status-inactive' }}">
-                        {{ 'Ativo' if item.ativo else 'Inativo' }}
-                    </span>
-                </td>
+                                    <div class="usuario-dados">
+                                        <strong>{{ item.nome }}</strong>
+                                        <span>USR-{{ "%03d"|format(item.id) }}</span>
+                                    </div>
+                                </div>
+                            </td>
 
-                <td>
-                    {{ item.criando_em.strftime('%d/%m/%Y') if item.criando_em else '—' }}
-                </td>
+                            <!-- EMAIL -->
+                            <td>
+                                <span class="usuario-email">
+                                    {{ item.email }}
+                                </span>
+                            </td>
 
-                <td>
-                    <div class="actions">
-                        <a
-                            href="/usuarios/{{ item.id }}/editar"
-                            class="btn-action edit"
-                            title="Editar usuário"
-                        >
-                            Editar
+                            <!-- PERFIL -->
+                            <td>
+                                {% if item.role == 'admin' %}
+                                    <span class="perfil-badge perfil-admin">
+                                        <i data-lucide="shield-check"></i>
+                                        Administrador
+                                    </span>
+                                {% else %}
+                                    <span class="perfil-badge perfil-operador">
+                                        <i data-lucide="user-round"></i>
+                                        Operador
+                                    </span>
+                                {% endif %}
+                            </td>
+
+                            <!-- STATUS -->
+                            <td>
+                                {% if item.ativo %}
+                                    <span class="status-badge status-ativo">
+                                        <span></span>
+                                        Ativo
+                                    </span>
+                                {% else %}
+                                    <span class="status-badge status-inativo">
+                                        <span></span>
+                                        Inativo
+                                    </span>
+                                {% endif %}
+                            </td>
+
+                            <!-- DATA -->
+                            <td>
+                                <span class="usuario-data">
+                                    {% if item.criando_em %}
+                                        {{ item.criando_em.strftime('%d/%m/%Y') }}
+                                    {% else %}
+                                        —
+                                    {% endif %}
+                                </span>
+                            </td>
+
+                            <!-- AÇÕES -->
+                            <td>
+                                <div class="usuario-acoes">
+
+                                    <a
+                                        href="/usuarios/{{ item.id }}/editar"
+                                        class="action-btn action-edit"
+                                        title="Editar usuário"
+                                    >
+                                        <i data-lucide="pencil"></i>
+                                    </a>
+
+                                    {% if item.role == 'admin' %}
+                                        <span
+                                            class="action-btn action-protegido"
+                                            title="Conta administrativa protegida"
+                                        >
+                                            <i data-lucide="lock"></i>
+                                        </span>
+                                    {% else %}
+                                        <form
+                                            method="post"
+                                            action="/usuarios/{{ item.id }}/toggle-ativo"
+                                            class="form-toggle-usuario"
+                                            data-nome="{{ item.nome }}"
+                                            data-acao="{{ 'desativar' if item.ativo else 'ativar' }}"
+                                        >
+                                            <button
+                                                type="submit"
+                                                class="action-btn {{ 'action-disable' if item.ativo else 'action-enable' }}"
+                                                title="{{ 'Desativar usuário' if item.ativo else 'Ativar usuário' }}"
+                                            >
+                                                {% if item.ativo %}
+                                                    <i data-lucide="user-x"></i>
+                                                {% else %}
+                                                    <i data-lucide="user-check"></i>
+                                                {% endif %}
+                                            </button>
+                                        </form>
+                                    {% endif %}
+
+                                </div>
+                            </td>
+                        </tr>
+
+                        {% else %}
+                        <tr>
+                            <td colspan="6">
+                                <div class="usuarios-vazio">
+                                    <div class="vazio-icone">
+                                        <i data-lucide="users"></i>
+                                    </div>
+
+                                    {% if busca %}
+                                        <h3>Nenhum usuário encontrado</h3>
+                                        <p>
+                                            Não encontramos resultados para
+                                            "{{ busca }}".
+                                        </p>
+
+                                        <a href="/usuarios/" class="btn-limpar-filtros">
+                                            Limpar pesquisa
+                                        </a>
+                                    {% else %}
+                                        <h3>Nenhum usuário cadastrado</h3>
+                                        <p>Cadastre o primeiro usuário para começar.</p>
+
+                                        <a href="/usuarios/novo" class="btn-limpar-filtros">
+                                            Cadastrar usuário
+                                        </a>
+                                    {% endif %}
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- PAGINAÇÃO -->
+            {% if total_paginas > 1 %}
+            <footer class="paginacao-usuarios">
+
+                <div class="paginacao-info">
+                    Página <strong>{{ pagina }}</strong>
+                    de <strong>{{ total_paginas }}</strong>
+                    <span>·</span>
+                    {{ total_usuarios }} usuário(s)
+                </div>
+
+                <nav class="paginacao-links" aria-label="Paginação">
+
+                    {% if pagina > 1 %}
+                        <a href="{{ url_primeira_pagina }}" title="Primeira página">
+                            <i data-lucide="chevrons-left"></i>
                         </a>
 
-                        <form method="post" action="/usuarios/{{ item.id }}/toggle-ativo" onsubmit="return confirm({{ ('Deseja realmente desativar este usuário?' if item.ativo else 'Deseja realmente ativar este usuário?') | tojson }});" >
-                            <button
-                                type="submit"
-                                class="btn-action {{ 'deactivate' if item.ativo else 'activate' }}"
-                            >
-                                {{ 'Desativar' if item.ativo else 'Ativar' }}
-                            </button>
-                        </form>
-                    </div>
-                </td>
-            </tr>
+                        <a href="{{ url_anterior }}" title="Página anterior">
+                            <i data-lucide="chevron-left"></i>
+                        </a>
+                    {% else %}
+                        <span class="desabilitado">
+                            <i data-lucide="chevrons-left"></i>
+                        </span>
 
-            {% else %}
-            <tr>
-                <td colspan="6" class="empty-state">
-                    <div class="empty-icon">♙</div>
-                    <strong>Nenhum usuário encontrado</strong>
-                    <p>Cadastre um usuário ou altere sua pesquisa.</p>
-                </td>
-            </tr>
-            {% endfor %}
-        </tbody>
-    </table>
-</div>
+                        <span class="desabilitado">
+                            <i data-lucide="chevron-left"></i>
+                        </span>
+                    {% endif %}
 
-<div class="page-footer">
-    <a href="/pdv/" class="btn btn-outline">← Voltar ao PDV</a>
-    <span>{{ usuarios|length }} usuário(s) listado(s)</span>
-</div>
+                    {% for p in paginas %}
+                        {% if p == pagina %}
+                            <span class="ativa">{{ p }}</span>
+                        {% else %}
+                            <a href="{{ request.url.include_query_params(pagina=p) }}">
+                                {{ p }}
+                            </a>
+                        {% endif %}
+                    {% endfor %}
 
+                    {% if pagina < total_paginas %}
+                        <a href="{{ url_proxima }}" title="Próxima página">
+                            <i data-lucide="chevron-right"></i>
+                        </a>
+
+                        <a href="{{ url_ultima_pagina }}" title="Última página">
+                            <i data-lucide="chevrons-right"></i>
+                        </a>
+                    {% else %}
+                        <span class="desabilitado">
+                            <i data-lucide="chevron-right"></i>
+                        </span>
+
+                        <span class="desabilitado">
+                            <i data-lucide="chevrons-right"></i>
+                        </span>
+                    {% endif %}
+
+                </nav>
+            </footer>
+            {% endif %}
+
+        </div>
+    </div>
 </section>
-{% endblock %}</escape>
+
+
+<!-- MODAL DE CONFIRMAÇÃO -->
+<div
+    class="modal-confirmacao-usuario"
+    id="modalConfirmacaoUsuario"
+    hidden
+    aria-hidden="true"
+>
+    <div class="modal-confirmacao-card" role="dialog" aria-modal="true">
+
+        <button
+            type="button"
+            class="modal-confirmacao-fechar"
+            id="fecharModalUsuario"
+            aria-label="Fechar"
+        >
+            <i data-lucide="x"></i>
+        </button>
+
+        <div class="modal-confirmacao-icone" id="iconeModalUsuario">
+            <i data-lucide="user-round"></i>
+        </div>
+
+        <h2 id="tituloModalUsuario">Confirmar alteração</h2>
+
+        <p id="textoModalUsuario">
+            Deseja realmente alterar o status deste usuário?
+        </p>
+
+        <div class="usuario-selecionado" id="nomeUsuarioModal">
+            Usuário
+        </div>
+
+        <div class="modal-confirmacao-acoes">
+            <button
+                type="button"
+                class="btn-modal-cancelar"
+                id="cancelarModalUsuario"
+            >
+                Cancelar
+            </button>
+
+            <button
+                type="button"
+                class="btn-modal-confirmar"
+                id="confirmarModalUsuario"
+            >
+                Confirmar
+            </button>
+        </div>
+    </div>
+</div>
+
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    const modal = document.getElementById("modalConfirmacaoUsuario");
+    const titulo = document.getElementById("tituloModalUsuario");
+    const texto = document.getElementById("textoModalUsuario");
+    const nome = document.getElementById("nomeUsuarioModal");
+    const icone = document.getElementById("iconeModalUsuario");
+
+    const botaoFechar = document.getElementById("fecharModalUsuario");
+    const botaoCancelar = document.getElementById("cancelarModalUsuario");
+    const botaoConfirmar = document.getElementById("confirmarModalUsuario");
+
+    let formularioSelecionado = null;
+
+    function abrirModal(formulario) {
+        formularioSelecionado = formulario;
+
+        const nomeUsuario = formulario.dataset.nome;
+        const acao = formulario.dataset.acao;
+
+        nome.textContent = nomeUsuario;
+
+        if (acao === "desativar") {
+            titulo.textContent = "Desativar operador?";
+            texto.textContent =
+                "Este operador perderá o acesso ao sistema. Deseja continuar?";
+
+            icone.classList.add("modal-icone-perigo");
+            icone.classList.remove("modal-icone-sucesso");
+
+            icone.innerHTML = '<i data-lucide="user-x"></i>';
+
+            botaoConfirmar.textContent = "Sim, desativar";
+            botaoConfirmar.classList.add("btn-modal-perigo");
+            botaoConfirmar.classList.remove("btn-modal-sucesso");
+        } else {
+            titulo.textContent = "Ativar operador?";
+            texto.textContent =
+                "Este operador poderá voltar a acessar o sistema. Deseja continuar?";
+
+            icone.classList.remove("modal-icone-perigo");
+            icone.classList.add("modal-icone-sucesso");
+
+            icone.innerHTML = '<i data-lucide="user-check"></i>';
+
+            botaoConfirmar.textContent = "Sim, ativar";
+            botaoConfirmar.classList.remove("btn-modal-perigo");
+            botaoConfirmar.classList.add("btn-modal-sucesso");
+        }
+
+        if (window.lucide) {
+            window.lucide.createIcons();
+        }
+
+        modal.hidden = false;
+        modal.setAttribute("aria-hidden", "false");
+        document.body.classList.add("modal-usuario-aberto");
+
+        botaoCancelar.focus();
+    }
+
+    function fecharModal() {
+        modal.hidden = true;
+        modal.setAttribute("aria-hidden", "true");
+        document.body.classList.remove("modal-usuario-aberto");
+        formularioSelecionado = null;
+    }
+
+    document.querySelectorAll(".form-toggle-usuario").forEach(formulario => {
+        formulario.addEventListener("submit", function (event) {
+            event.preventDefault();
+            abrirModal(formulario);
+        });
+    });
+
+    botaoFechar.addEventListener("click", fecharModal);
+    botaoCancelar.addEventListener("click", fecharModal);
+
+    modal.addEventListener("click", function (event) {
+        if (event.target === modal) {
+            fecharModal();
+        }
+    });
+
+    document.addEventListener("keydown", function (event) {
+        if (event.key === "Escape" && !modal.hidden) {
+            fecharModal();
+        }
+    });
+
+    botaoConfirmar.addEventListener("click", function () {
+        if (!formularioSelecionado) return;
+
+        botaoConfirmar.disabled = true;
+        botaoConfirmar.textContent = "Processando...";
+
+        formularioSelecionado.submit();
+    });
+});
+</script>
+
+{% endblock %}

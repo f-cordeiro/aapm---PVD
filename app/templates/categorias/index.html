@@ -1,10 +1,7 @@
-<!DOCTYPE html>
-
-<html lang="pt-br">
 
 {% extends "base.html" %}
 
-{% block title %}Categorias — AAPM SENAI{% endblock %}
+{% block title %}Categorias — Pizzaria Coliseu{% endblock %}
 
 {% block extra_css %}
 <link rel="stylesheet" href="/static/categorias-css/index.css">
@@ -12,185 +9,411 @@
 
 {% block content %}
 
-<main class="categorias-page">
+<div class="categorias-page">
 
-    <!-- CABEÇALHO DA PÁGINA -->
-    <div class="titulo-pagina">
-        <div>
-            <h1>Categorias de Produtos</h1>
-            <p>
-                Gerencie as categorias cadastradas para utilização no PDV.
-            </p>
-        </div>
-    </div>
+    <div class="categorias-container">
 
-    <!-- BARRA DE AÇÕES -->
-    <div class="barra-acoes">
+        <!-- CABEÇALHO -->
+        <div class="categorias-header">
+            <div class="header-info">
+                <span class="header-eyebrow">GERENCIAMENTO</span>
+                <h1>Categorias</h1>
+                <p>Organize e gerencie as categorias dos produtos da pizzaria.</p>
+            </div>
 
-        <div class="contador">
-            Total de categorias:
-            <strong>{{ categorias|length }}</strong>
+            <a href="/categorias/nova" class="btn-nova-categoria">
+                <i data-lucide="plus"></i>
+                <span>Nova categoria</span>
+            </a>
         </div>
 
-        {% if usuario and usuario.role == 'admin' %}
-        <a href="/categorias/nova" class="btn-novo">
-            <i data-lucide="plus"></i>
-            <span>Nova categoria</span>
-        </a>
+        <!-- MENSAGENS -->
+        {% if request.query_params.get('criado') == 'ok' %}
+        <div class="alerta alerta-sucesso">
+            <i data-lucide="check-circle"></i>
+            Categoria cadastrada com sucesso!
+        </div>
         {% endif %}
 
-    </div>
+        {% if request.query_params.get('editado') == 'ok' %}
+        <div class="alerta alerta-sucesso">
+            <i data-lucide="check-circle"></i>
+            Categoria atualizada com sucesso!
+        </div>
+        {% endif %}
 
-    <!-- ALERTA DE SUCESSO: CRIAÇÃO -->
-    {% if request.query_params.get('criado') == 'ok' %}
-    <div class="alert alert-success">
-        <i data-lucide="check-circle"></i>
-        <span>Categoria criada com sucesso!</span>
-    </div>
-    {% endif %}
+        {% if request.query_params.get('erro') == 'produtos_vinculados' %}
+        <div class="alerta alerta-erro">
+            <i data-lucide="alert-circle"></i>
+            Não é possível desativar esta categoria porque existem produtos vinculados a ela.
+        </div>
+        {% endif %}
 
-    <!-- ALERTA DE SUCESSO: EDIÇÃO -->
-    {% if request.query_params.get('editado') == 'ok' %}
-    <div class="alert alert-success">
-        <i data-lucide="check-circle"></i>
-        <span>Categoria atualizada com sucesso!</span>
-    </div>
-    {% endif %}
+        <!-- INDICADORES -->
+        <div class="categorias-indicadores">
 
-    <!-- ALERTA DE ERRO -->
-    {% if request.query_params.get('erro') == 'produtos_vinculados' %}
-    <div class="alert alert-danger">
-        <i data-lucide="alert-circle"></i>
+            <div class="indicador-card">
+                <div class="indicador-icone indicador-total">
+                    <i data-lucide="layers"></i>
+                </div>
+                <div>
+                    <span>Total de categorias</span>
+                    <strong>{{ total_categorias if total_categorias is defined else categorias|length }}</strong>
+                </div>
+            </div>
 
-        <span>
-            Não é possível desativar a categoria
-            <strong>
-                "{{ request.query_params.get('categoria') }}"
-            </strong>,
-            pois existem produtos ativos vinculados a ela.
-        </span>
-    </div>
-    {% endif %}
+            <div class="indicador-card">
+                <div class="indicador-icone indicador-ativo">
+                    <i data-lucide="check-circle"></i>
+                </div>
+                <div>
+                    <span>Categorias ativas</span>
+                    <strong>{{ categorias|selectattr('ativo')|list|length }}</strong>
+                </div>
+            </div>
 
-    <!-- TABELA DE CATEGORIAS -->
-    <div class="container-card">
+            <div class="indicador-card">
+                <div class="indicador-icone indicador-inativo">
+                    <i data-lucide="ban"></i>
+                </div>
+                <div>
+                    <span>Categorias inativas</span>
+                    <strong>{{ categorias|rejectattr('ativo')|list|length }}</strong>
+                </div>
+            </div>
 
-        <div class="table-responsive">
+        </div>
 
-            <table class="custom-table">
+        <!-- TABELA -->
+        <div class="categorias-lista-card">
 
-                <thead>
-                    <tr>
-                        <th style="width: 90px;">ID</th>
-                        <th>NOME DA CATEGORIA</th>
-                        <th style="width: 140px;">STATUS</th>
-                        <th style="width: 190px;">AÇÕES</th>
-                    </tr>
-                </thead>
+            <div class="lista-header">
+                <div>
+                    <h2>Lista de categorias</h2>
+                    <p>Visualize e gerencie todas as categorias cadastradas.</p>
+                </div>
+            </div>
 
-                <tbody>
+            {% if categorias %}
 
-                    {% for c in categorias %}
-                    <tr>
+            <div class="table-responsive">
+                <table class="categorias-table">
 
-                        <!-- ID -->
-                        <td>
-                            <strong>#{{ c.id }}</strong>
-                        </td>
+                    <thead>
+                        <tr>
+                            <th>Categoria</th>
+                            <th>Identificação</th>
+                            <th>Status</th>
+                            <th class="coluna-acoes">Ações</th>
+                        </tr>
+                    </thead>
 
-                        <!-- NOME -->
-                        <td>
-                            {{ c.nome }}
-                        </td>
+                    <tbody>
+                        {% for c in categorias %}
+                        <tr>
 
-                        <!-- STATUS -->
-                        <td>
-                            {% if c.ativo %}
-                            <span class="badge badge-ativo">
-                                Ativo
-                            </span>
-                            {% else %}
-                            <span class="badge badge-inativo">
-                                Inativo
-                            </span>
-                            {% endif %}
-                        </td>
+                            <td>
+                                <div class="categoria-identidade">
+                                    <div class="categoria-icone">
+                                        <i data-lucide="utensils"></i>
+                                    </div>
 
-                        <!-- AÇÕES -->
-                        <td>
+                                    <div class="categoria-nome">
+                                        <strong>{{ c.nome }}</strong>
+                                        <span>Categoria #{{ c.id }}</span>
+                                    </div>
+                                </div>
+                            </td>
 
-                            {% if usuario and usuario.role == 'admin' %}
+                            <td>
+                                <span class="categoria-identificador">
+                                    CAT-{{ "%03d"|format(c.id) }}
+                                </span>
+                            </td>
 
-                            <div class="actions-cell">
+                            <td>
+                                {% if c.ativo %}
+                                <span class="status-badge status-ativo">
+                                    <span></span>
+                                    Ativa
+                                </span>
+                                {% else %}
+                                <span class="status-badge status-inativo">
+                                    <span></span>
+                                    Inativa
+                                </span>
+                                {% endif %}
+                            </td>
 
-                                <a
-                                    href="/categorias/{{ c.id }}/editar"
-                                    class="link-action"
-                                >
-                                    Editar
-                                </a>
+                            <td>
+                                <div class="categoria-acoes">
 
-                                <form
-                                    action="/categorias/{{ c.id }}/toggle-ativo"
-                                    method="post"
-                                    style="display: inline;"
-                                    onsubmit="return confirm('Deseja {% if c.ativo %}desativar{% else %}ativar{% endif %} a categoria {{ c.nome }}?')"
-                                >
-
-                                    <button
-                                        type="submit"
-                                        class="btn-inline"
+                                    <a
+                                        href="/categorias/{{ c.id }}/editar"
+                                        class="action-btn action-edit"
+                                        title="Editar categoria"
                                     >
-                                        {{ "Desativar" if c.ativo else "Ativar" }}
-                                    </button>
+                                        <i data-lucide="pencil"></i>
+                                        <span>Editar</span>
+                                    </a>
 
-                                </form>
+                                    <form
+                                        action="/categorias/{{ c.id }}/toggle-ativo"
+                                        method="post"
+                                        class="toggle-form form-toggle-categoria"
+                                        data-nome="{{ c.nome }}"
+                                        data-acao="{{ 'desativar' if c.ativo else 'ativar' }}"
+                                    >
+                                        <button
+                                            type="submit"
+                                            class="action-btn {{ 'action-disable' if c.ativo else 'action-enable' }}"
+                                        >
+                                            <i data-lucide="{{ 'ban' if c.ativo else 'check' }}"></i>
+                                            <span>{{ "Desativar" if c.ativo else "Ativar" }}</span>
+                                        </button>
+                                    </form>
 
-                            </div>
+                                </div>
+                            </td>
 
-                            {% else %}
+                        </tr>
+                        {% endfor %}
+                    </tbody>
 
-                            <span class="sem-permissao">
-                                Sem permissão
-                            </span>
+                </table>
+            </div>
 
-                            {% endif %}
+            <!-- PAGINAÇÃO -->
+            {% if total_paginas is defined and total_paginas > 1 %}
+            <div class="paginacao-categorias">
 
-                        </td>
+                <div class="paginacao-info">
+                    Mostrando
+                    <strong>{{ (pagina - 1) * 5 + 1 }}</strong>
+                    até
+                    <strong>{{ [pagina * 5, total_categorias]|min }}</strong>
+                    de
+                    <strong>{{ total_categorias }}</strong>
+                    categorias
+                </div>
 
-                    </tr>
-                    {% endfor %}
+                <nav class="paginacao-links">
 
-                    <!-- ESTADO VAZIO -->
-                    {% if not categorias %}
-                    <tr>
-                        <td colspan="4" class="empty-row">
-                            <div class="empty-content">
-                                <i data-lucide="folder-open"></i>
-                                <span>Nenhuma categoria encontrada.</span>
-                            </div>
-                        </td>
-                    </tr>
+                    {% if pagina > 1 %}
+                    <a href="{{ url_primeira_pagina }}" title="Primeira página">«</a>
+                    <a href="{{ url_anterior }}" title="Página anterior">‹</a>
+                    {% else %}
+                    <span class="desabilitado">«</span>
+                    <span class="desabilitado">‹</span>
                     {% endif %}
 
-                </tbody>
+                    {% for numero in paginas %}
+                        {% if numero == pagina %}
+                        <span class="ativa">{{ numero }}</span>
+                        {% else %}
+                        <a href="{{ request.url.include_query_params(pagina=numero) }}">
+                            {{ numero }}
+                        </a>
+                        {% endif %}
+                    {% endfor %}
 
-            </table>
+                    {% if pagina < total_paginas %}
+                    <a href="{{ url_proxima }}" title="Próxima página">›</a>
+                    <a href="{{ url_ultima_pagina }}" title="Última página">»</a>
+                    {% else %}
+                    <span class="desabilitado">›</span>
+                    <span class="desabilitado">»</span>
+                    {% endif %}
+
+                </nav>
+            </div>
+            {% endif %}
+
+            {% else %}
+
+            <!-- ESTADO VAZIO -->
+            <div class="categorias-vazio">
+                <div class="vazio-icone">
+                    <i data-lucide="folder-open"></i>
+                </div>
+
+                <h3>Nenhuma categoria encontrada</h3>
+                <p>Comece cadastrando uma categoria para organizar seus produtos.</p>
+
+                <a href="/categorias/nova" class="btn-nova-categoria">
+                    <i data-lucide="plus"></i>
+                    Nova categoria
+                </a>
+            </div>
+
+            {% endif %}
 
         </div>
 
     </div>
 
-</main>
+</div>
+
+<!-- MODAL DE CONFIRMAÇÃO -->
+<div class="modal-confirmacao-categoria" id="modalConfirmacaoCategoria" hidden>
+
+    <div class="modal-confirmacao-card">
+
+        <button
+            type="button"
+            class="modal-confirmacao-fechar"
+            id="fecharConfirmacaoCategoria"
+            aria-label="Fechar"
+        >
+            &times;
+        </button>
+
+        <div class="modal-confirmacao-icone">
+            <i data-lucide="alert-triangle"></i>
+        </div>
+
+        <h3 id="tituloConfirmacaoCategoria">Confirmar alteração</h3>
+
+        <p id="descricaoConfirmacaoCategoria">
+            Deseja realmente alterar o status desta categoria?
+        </p>
+
+        <div class="categoria-selecionada">
+            <span>Categoria selecionada</span>
+            <strong id="nomeCategoriaConfirmacao"></strong>
+        </div>
+
+        <div class="modal-confirmacao-acoes">
+            <button
+                type="button"
+                class="btn-modal-cancelar"
+                id="cancelarConfirmacaoCategoria"
+            >
+                Voltar
+            </button>
+
+            <button
+                type="button"
+                class="btn-modal-confirmar"
+                id="confirmarAlteracaoCategoria"
+            >
+                Confirmar
+            </button>
+        </div>
+
+    </div>
+
+</div>
 
 {% endblock %}
 
+
 {% block scripts %}
+
 <script>
-    document.addEventListener("DOMContentLoaded", function () {
-        if (window.lucide) {
-            window.lucide.createIcons();
+document.addEventListener("DOMContentLoaded", function () {
+
+    if (window.lucide) {
+        lucide.createIcons();
+    }
+
+    const modal = document.getElementById("modalConfirmacaoCategoria");
+    const nomeCategoria = document.getElementById("nomeCategoriaConfirmacao");
+    const titulo = document.getElementById("tituloConfirmacaoCategoria");
+    const descricao = document.getElementById("descricaoConfirmacaoCategoria");
+
+    const btnFechar = document.getElementById("fecharConfirmacaoCategoria");
+    const btnCancelar = document.getElementById("cancelarConfirmacaoCategoria");
+    const btnConfirmar = document.getElementById("confirmarAlteracaoCategoria");
+
+    let formularioSelecionado = null;
+
+    function abrirModal(formulario) {
+
+        formularioSelecionado = formulario;
+
+        const nome = formulario.dataset.nome;
+        const acao = formulario.dataset.acao;
+
+        nomeCategoria.textContent = nome;
+
+        if (acao === "desativar") {
+            titulo.textContent = "Desativar categoria?";
+            descricao.textContent =
+                "Esta categoria deixará de estar disponível para utilização. Deseja continuar?";
+
+            btnConfirmar.textContent = "Sim, desativar";
+            btnConfirmar.classList.add("btn-modal-perigo");
+            btnConfirmar.classList.remove("btn-modal-sucesso");
+
+        } else {
+            titulo.textContent = "Ativar categoria?";
+            descricao.textContent =
+                "Esta categoria voltará a ficar disponível para utilização. Deseja continuar?";
+
+            btnConfirmar.textContent = "Sim, ativar";
+            btnConfirmar.classList.add("btn-modal-sucesso");
+            btnConfirmar.classList.remove("btn-modal-perigo");
         }
+
+        modal.hidden = false;
+        document.body.classList.add("modal-categoria-aberto");
+    }
+
+    function fecharModal() {
+
+        modal.hidden = true;
+        document.body.classList.remove("modal-categoria-aberto");
+
+        formularioSelecionado = null;
+
+        btnConfirmar.disabled = false;
+        btnConfirmar.textContent = "Confirmar";
+    }
+
+    document.querySelectorAll(".form-toggle-categoria").forEach(formulario => {
+
+        formulario.addEventListener("submit", function (event) {
+
+            event.preventDefault();
+            abrirModal(formulario);
+
+        });
+
     });
+
+    btnFechar.addEventListener("click", fecharModal);
+    btnCancelar.addEventListener("click", fecharModal);
+
+    modal.addEventListener("click", function (event) {
+
+        if (event.target === modal) {
+            fecharModal();
+        }
+
+    });
+
+    document.addEventListener("keydown", function (event) {
+
+        if (event.key === "Escape" && !modal.hidden) {
+            fecharModal();
+        }
+
+    });
+
+    btnConfirmar.addEventListener("click", function () {
+
+        if (!formularioSelecionado) return;
+
+        btnConfirmar.disabled = true;
+        btnConfirmar.textContent = "Processando...";
+
+        // Envia o formulário sem disparar novamente o evento submit.
+        formularioSelecionado.submit();
+
+    });
+
+});
 </script>
+
 {% endblock %}
