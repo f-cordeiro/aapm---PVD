@@ -1,9 +1,13 @@
+
 # Ponte de entrada do meu sistema
+
 import os
+
 from fastapi import FastAPI, Request, Depends
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 from fastapi.responses import HTMLResponse, RedirectResponse
+
 from app.auth import get_usuario_opcional
 from fastapi import FastAPI
 from fastapi.staticfiles import StaticFiles
@@ -15,6 +19,7 @@ static_dir = os.path.join(current_dir, "static")
 app.mount("/static", StaticFiles(directory="app/static"), name="static")
 
 
+# Controllers
 from app.controllers import auth_controller
 from app.controllers import usuario_controller
 from app.controllers import categoria_controller
@@ -23,15 +28,33 @@ from app.controllers import movimentacoes_controller
 from app.controllers import cliente_controller
 from app.controllers import pdv_controller
 
-app = FastAPI(title="Sistema de Ponto de venda")
 
-#Configurar a pasta para servir os arquivos estáticos (CSS, JS e IMG)
-app.mount("/static", StaticFiles(directory="app/static"), name="static")
+# ==========================================
+# CONFIGURAÇÃO PRINCIPAL
+# ==========================================
 
-#Configurar o jinja2 para renderizar os HTML
-templates = Jinja2Templates(directory="app/templates")
+app = FastAPI(title="Sistema de Ponto de Venda")
 
-#Inclui os routers dos controladores
+current_dir = os.path.dirname(os.path.abspath(__file__))
+
+static_dir = os.path.join(current_dir, "static")
+templates_dir = os.path.join(current_dir, "templates")
+
+# Arquivos estáticos: CSS, JS e imagens
+app.mount(
+    "/static",
+    StaticFiles(directory=static_dir),
+    name="static"
+)
+
+# Configuração Jinja2
+templates = Jinja2Templates(directory=templates_dir)
+
+
+# ==========================================
+# INCLUSÃO DOS CONTROLLERS
+# ==========================================
+
 app.include_router(auth_controller.router)
 app.include_router(usuario_controller.router)
 app.include_router(categoria_controller.router)
@@ -41,12 +64,15 @@ app.include_router(cliente_controller.router)
 app.include_router(pdv_controller.router)
 
 
+# ==========================================
+# ROTA INICIAL
+# ==========================================
+
 @app.get("/")
 def tela_inicial(
     request: Request,
-    usuario = Depends(get_usuario_opcional)
+    usuario=Depends(get_usuario_opcional)
 ):
-    #Tela não logado
     if usuario is None:
         return templates.TemplateResponse(
             request,

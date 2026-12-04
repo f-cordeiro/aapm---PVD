@@ -26,7 +26,7 @@
 
         <div>
             <h2>Produtos</h2>
-            <p>Confira os produtos disponíveis para compra.</p>
+            <p>Confira os produtos disponíveis.</p>
         </div>
 
         <a
@@ -51,7 +51,6 @@
             placeholder="Buscar produto por nome..."
             aria-label="Buscar produto por nome"
         >
-
 
     </div>
 
@@ -148,34 +147,6 @@
                 <strong class="preco">
                     R$ {{ "%.2f"|format(produto.preco) }}
                 </strong>
-
-
-                <!-- BOTÃO DE COMPRA -->
-
-                <button
-                    type="button"
-                    class="btn-adicionar"
-                    data-id="{{ produto.id }}"
-                    data-nome="{{ produto.nome }}"
-                    data-preco="{{ produto.preco }}"
-                    data-estoque="{{ produto.estoque_atual }}"
-                    {% if produto.estoque_atual <= 0 %}
-                    disabled
-                    {% endif %}
-                >
-
-                    {% if produto.estoque_atual > 0 %}
-
-                        <i class="fa-solid fa-cart-shopping"></i>
-                        Comprar
-
-                    {% else %}
-
-                        Indisponível
-
-                    {% endif %}
-
-                </button>
 
             </div>
 

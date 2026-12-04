@@ -6,21 +6,22 @@
 }
 
 :root {
-    --azul-principal: #0f3b63;
-    --azul-secundario: #164e7a;
-    --azul-claro: #e8f2fb;
-    --fundo: #f3f6fa;
+    --azul-principal: #15588a;
+    --azul-secundario: #124b76;
+    --azul-titulo: #132f4c;
+    --azul-claro: #eef5fa;
+    --fundo: #f4f6f8;
     --branco: #ffffff;
     --texto: #263746;
-    --texto-secundario: #64748b;
+    --texto-secundario: #7a8997;
     --borda: #e0e6ec;
-    --verde: #15803d;
-    --vermelho: #dc2626;
-    --sombra: 0 4px 15px rgba(15, 45, 70, 0.08);
+    --verde: #2e7d32;
+    --vermelho: #c62828;
+    --sombra: 0 2px 8px rgba(15, 45, 70, 0.06);
 }
 
 body {
-    font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+    font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, "Roboto", sans-serif;
     background: var(--fundo);
     color: var(--texto);
     min-height: 100vh;
@@ -99,15 +100,15 @@ body {
     object-fit: cover;
 }
 
-/* ============================== CONTAINER DA PÁGINA ============================== */
+/* ============================== CONTAINER DA PÁGINA (1280px IGUAL A CLIENTES) ============================== */
 .pagina-produtos {
-    width: calc(100% - 60px);
-    max-width: 1600px;
-    margin: 30px auto;
-    padding: 28px;
+    width: 100%;
+    max-width: 1280px;
+    margin: 0 auto;
+    padding: 30px;
     background: var(--branco);
     border: 1px solid var(--borda);
-    border-radius: 12px;
+    border-radius: 10px;
     box-shadow: var(--sombra);
     color: var(--texto);
 }
@@ -122,9 +123,10 @@ body {
     margin-bottom: 24px;
 }
 
-.pagina-header h1 {
-    color: var(--azul-principal);
-    font-size: 28px;
+.pagina-header h1,
+.pagina-header h2 {
+    color: var(--azul-titulo);
+    font-size: 24px;
     font-weight: 700;
 }
 
@@ -183,7 +185,7 @@ body {
 
 .busca-container input:focus {
     border-color: var(--azul-secundario);
-    box-shadow: 0 0 0 3px rgba(22, 78, 122, 0.12);
+    box-shadow: 0 0 0 3px rgba(21, 88, 138, 0.12);
 }
 
 .busca-container button {
@@ -221,7 +223,7 @@ body {
     background: var(--azul-claro);
 }
 
-/* ============================== GRADE DOS PRODUTOS Cards um pouco menores ============================== */
+/* ============================== GRADE DOS PRODUTOS ============================== */
 .produtos-grid {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
@@ -332,7 +334,7 @@ body {
     font-weight: 800;
 }
 
-/* ============================== QUANTIDADE EM ESTOQUE Texto maior e mais visível ============================== */
+/* ============================== QUANTIDADE EM ESTOQUE ============================== */
 .estoque {
     display: block;
     margin-bottom: 13px;
@@ -439,7 +441,6 @@ body {
 /* ============================== RESPONSIVIDADE TABLETS E TELAS MÉDIAS ============================== */
 @media (max-width: 1200px) {
     .pagina-produtos {
-        width: calc(100% - 40px);
         padding: 24px;
     }
 
@@ -460,13 +461,12 @@ body {
     }
 
     .pagina-produtos {
-        width: calc(100% - 30px);
-        margin: 20px auto;
         padding: 20px;
     }
 
-    .pagina-header h1 {
-        font-size: 25px;
+    .pagina-header h1,
+    .pagina-header h2 {
+        font-size: 22px;
     }
 
     .produtos-grid {
@@ -498,8 +498,6 @@ body {
     }
 
     .pagina-produtos {
-        width: calc(100% - 20px);
-        margin: 12px auto;
         padding: 15px;
         border-radius: 9px;
     }
@@ -510,8 +508,9 @@ body {
         gap: 12px;
     }
 
-    .pagina-header h1 {
-        font-size: 23px;
+    .pagina-header h1,
+    .pagina-header h2 {
+        font-size: 21px;
     }
 
     .busca-container form {
@@ -613,4 +612,43 @@ body {
         padding: 4px 6px;
         font-size: 10px;
     }
+}
+
+/* ============================== CAMPO DE BUSCA LARGURA TOTAL ============================== */
+.busca-container {
+    position: relative;
+    display: flex;
+    align-items: center;
+    width: 100%;
+    padding: 14px 16px;
+    margin-bottom: 24px;
+    background: #ffffff;
+    border: 1px solid #e0e6ec;
+    border-radius: 8px;
+    box-shadow: 0 2px 6px rgba(15, 45, 70, 0.04);
+}
+
+.busca-container i {
+    position: absolute;
+    left: 30px;
+    color: #7a8997;
+    font-size: 14px;
+    pointer-events: none;
+}
+
+.busca-container input {
+    width: 100%;
+    height: 42px;
+    padding: 0 14px 0 38px;
+    border: 1px solid #d9e1e8;
+    border-radius: 6px;
+    outline: none;
+    background: #ffffff;
+    color: #263746;
+    font-size: 14px;
+}
+
+.busca-container input:focus {
+    border-color: #15588a;
+    box-shadow: 0 0 0 3px rgba(21, 88, 138, 0.12);
 }

@@ -1,15 +1,16 @@
 :root {
-    --azul-principal: #104e7a;
-    --azul-hover: #0c3d61;
-    --azul-claro: #f0f4f8;
-    --fundo: #f2f5f8;
+    --azul-principal: #15588a;
+    --azul-hover: #124b76;
+    --azul-claro: #eef5fa;
+    --fundo: #f4f6f8;
     --branco: #ffffff;
-    --texto: #112233;
-    --texto-suave: #8395a7;
-    --borda: #e1e8ed;
-    --verde: #218653;
-    --fundo-header-tabela: #edf2f7;
-    --sombra: 0 10px 30px rgba(0, 0, 0, 0.05);
+    --texto: #132f4c;
+    --texto-corpo: #263746;
+    --texto-suave: #7a8997;
+    --borda: #e0e6ec;
+    --verde: #2e7d32;
+    --fundo-header-tabela: #f1f4f7;
+    --sombra: 0 2px 8px rgba(15, 45, 70, 0.06);
 }
 
 * {
@@ -18,27 +19,29 @@
 
 body {
     margin: 0;
-    padding: 40px 20px;
+    padding: 30px 20px;
     background: var(--fundo);
-    color: var(--texto);
-    font-family: Inter, "Segoe UI", Roboto, Arial, sans-serif;
+    color: var(--texto-corpo);
+    font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, "Roboto", sans-serif;
     font-size: 14px;
     line-height: 1.5;
 }
 
-/* Cartão Principal */
+/* Cartão Principal — EXATO IGUAL A CLIENTES (1280px) */
 .container {
-    max-width: 1100px;
+    width: 100%;
+    max-width: 1280px;
     margin: 0 auto;
-    padding: 32px;
+    padding: 30px;
     background: var(--branco);
-    border-radius: 12px;
+    border: 1px solid var(--borda);
+    border-radius: 10px;
     box-shadow: var(--sombra);
 }
 
 /* Cabeçalho */
 .header-top {
-    margin-bottom: 24px;
+    margin-bottom: 25px;
 }
 
 h1 {
@@ -46,6 +49,12 @@ h1 {
     color: var(--texto);
     font-size: 24px;
     font-weight: 700;
+}
+
+.header-top p {
+    margin: 4px 0 0 0;
+    color: var(--texto-suave);
+    font-size: 14px;
 }
 
 /* Tabela */
@@ -65,9 +74,10 @@ thead {
 }
 
 th {
-    padding: 14px 18px;
+    padding: 14px 16px;
     border: 0;
-    color: var(--texto);
+    border-bottom: 1px solid #e8edf1;
+    color: #34495e;
     font-size: 13px;
     font-weight: 700;
     text-align: left;
@@ -75,22 +85,27 @@ th {
 }
 
 td {
-    padding: 16px 18px;
+    padding: 14px 16px;
     border: 0;
-    border-top: 1px solid var(--borda);
-    color: var(--texto);
-    font-size: 13px;
+    border-top: 1px solid #e8edf1;
+    color: #435466;
+    font-size: 14px;
     vertical-align: middle;
+}
+
+tbody tr:hover {
+    background: #f7fafc;
 }
 
 /* Links na tabela */
 td a {
     color: var(--azul-principal);
-    font-weight: 700;
+    font-weight: 600;
     text-decoration: none;
 }
 
 td a:hover {
+    color: var(--azul-hover);
     text-decoration: underline;
 }
 
@@ -104,7 +119,7 @@ td span {
 td.empty-msg {
     color: var(--texto-suave);
     text-align: center;
-    padding: 40px 18px;
+    padding: 45px 18px;
 }
 
 /* Botão Secundário (← Voltar ao PDV) */
@@ -112,19 +127,20 @@ td.empty-msg {
     display: inline-flex;
     align-items: center;
     gap: 8px;
-    padding: 9px 16px;
+    padding: 10px 17px;
     border: 1px solid var(--azul-principal);
     border-radius: 6px;
     background: var(--branco);
     color: var(--azul-principal);
-    font-size: 13px;
+    font-size: 14px;
     font-weight: 600;
     text-decoration: none;
-    transition: background 0.18s ease, color 0.18s ease;
+    transition: background 0.2s ease, color 0.2s ease;
 }
 
 .btn-secondary:hover {
     background: var(--azul-claro);
+    color: var(--azul-hover);
 }
 
 /* Responsividade */

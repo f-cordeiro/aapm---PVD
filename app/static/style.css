@@ -1,23 +1,28 @@
-/* --- BASE & TIPOGRAFIA --- */
+/* =========================================================
+   BASE & TIPOGRAFIA GLOBAL (PADRÃO CLIENTES - AAPM SENAI)
+========================================================= */
 * {
     margin: 0;
     padding: 0;
     box-sizing: border-box;
-    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, "Roboto", sans-serif;
 }
 
 body, html {
     width: 100%;
-    height: 100%;
-    background-color: #e5e5e5; /* Cor de fundo base do sistema */
+    min-height: 100vh;
+    background-color: #f4f6f8;
+    color: #263746;
 }
 
-/* --- HEADER / NAVBAR FIXA --- */
+/* =========================================================
+   HEADER / NAVBAR FIXA
+========================================================= */
 .main-header {
-    background-color: #0d417a; /* Azul do seu layout */
+    background-color: #0d417a;
     width: 100%;
     height: 70px;
-    position: fixed; /* Isso mantém a navbar fixa no topo */
+    position: fixed;
     top: 0;
     left: 0;
     z-index: 1000;
@@ -25,14 +30,13 @@ body, html {
     justify-content: space-between;
     align-items: center;
     padding: 0 20px;
-    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.15); /* Sombra elegante */
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.15);
 }
 
 .header-left-spacer {
-    width: 150px; /* Espaçamento para equilibrar com o lado direito */
+    width: 150px;
 }
 
-/* --- MENU CENTRAL --- */
 .main-nav {
     display: flex;
     gap: 15px;
@@ -40,7 +44,7 @@ body, html {
 }
 
 .nav-item {
-    color: #dcdcdc; /* Cor do texto e ícones inativos */
+    color: #dcdcdc;
     text-decoration: none;
     display: flex;
     align-items: center;
@@ -48,13 +52,13 @@ body, html {
     font-size: 14px;
     font-weight: 600;
     padding: 10px 16px;
-    border-radius: 25px; /* Segue o padrão arredondado dos seus botões */
+    border-radius: 25px;
     transition: background-color 0.2s, color 0.2s, transform 0.1s;
 }
 
 .nav-item:hover, .nav-item.active {
-    background-color: #0a3360; /* Fundo mais escuro no hover/ativo */
-    color: #ffffff; /* Texto branco intenso */
+    background-color: #0a3360;
+    color: #ffffff;
 }
 
 .nav-item:active {
@@ -66,7 +70,6 @@ body, html {
     height: 18px;
 }
 
-/* --- USUÁRIO E LOGOUT --- */
 .header-right {
     display: flex;
     align-items: center;
@@ -94,7 +97,7 @@ body, html {
 }
 
 .user-role {
-    color: #888888;
+    color: #b0c4de;
     font-size: 12px;
 }
 
@@ -116,19 +119,337 @@ body, html {
     background-color: transparent;
     border: none;
     cursor: pointer;
-    transition: transform 0.1s;
+    transition: color 0.2s;
     display: flex;
     align-items: center;
 }
 
 .logout-btn:hover {
-    color: #ff4d4d; /* Cor de destaque para sair */
+    color: #ff4d4d;
 }
 
-/* --- CONTEÚDO PRINCIPAL --- */
+/* =========================================================
+   ÁREA PRINCIPAL E CONTAINER PADRÃO (1280px)
+========================================================= */
 .page-container {
-    margin-top: 70px; /* IMPORTANTE: Empurra o conteúdo para baixo da navbar fixa */
+    margin-top: 70px;
+    padding: 30px 20px;
+    min-height: calc(100vh - 70px);
+}
+
+.container {
+    width: 100%;
+    max-width: 1280px;
+    margin: 0 auto;
     padding: 30px;
-    height: calc(100vh - 70px); /* Altura total menos a navbar */
-    overflow-y: auto; /* Permite scroll no conteúdo sem mover a navbar */
+    background: #ffffff;
+    border: 1px solid #e0e6ec;
+    border-radius: 10px;
+    box-shadow: 0 2px 8px rgba(15, 45, 70, 0.06);
+    color: #263746;
+}
+
+/* =========================================================
+   TÍTULOS DE PÁGINA
+========================================================= */
+.titulo-pagina {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 25px;
+    flex-wrap: wrap;
+    gap: 15px;
+}
+
+.titulo-pagina h1 {
+    margin: 0;
+    font-size: 24px;
+    font-weight: 700;
+    color: #132f4c;
+}
+
+.titulo-pagina p {
+    margin: 4px 0 0 0;
+    color: #7a8997;
+    font-size: 14px;
+}
+
+/* =========================================================
+   BOTÕES GLOBAIS PADRÃO
+========================================================= */
+.btn-novo,
+.btn-primario {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 11px 18px;
+    background: #15588a;
+    color: #ffffff;
+    text-decoration: none;
+    border-radius: 6px;
+    border: none;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    box-shadow: 0 2px 5px rgba(21, 88, 138, 0.18);
+    transition: transform 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.btn-novo:hover,
+.btn-primario:hover {
+    background: #124b76;
+    transform: translateY(-2px);
+    box-shadow: 0 6px 12px rgba(21, 88, 138, 0.22);
+}
+
+.btn-filtrar {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 40px;
+    padding: 10px 17px;
+    background: #15588a;
+    color: #ffffff;
+    border: none;
+    border-radius: 6px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    box-shadow: 0 2px 5px rgba(21, 88, 138, 0.18);
+    transition: transform 0.2s ease, background-color 0.2s ease;
+}
+
+.btn-filtrar:hover {
+    background: #124b76;
+    transform: translateY(-2px);
+}
+
+.btn-limpar,
+.btn-secundario {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 40px;
+    padding: 10px 17px;
+    background: #ffffff;
+    color: #15588a;
+    border: 1px solid #15588a;
+    border-radius: 6px;
+    font-size: 14px;
+    font-weight: 600;
+    text-decoration: none;
+    cursor: pointer;
+    transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.btn-limpar:hover,
+.btn-secundario:hover {
+    background: #eef5fa;
+    color: #124b76;
+}
+
+/* =========================================================
+   BARRA DE FILTROS E INPUTS PADRÃO
+========================================================= */
+.filtros {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: #ffffff;
+    padding: 14px 16px;
+    margin-bottom: 25px;
+    border-radius: 8px;
+    border: 1px solid #e0e6ec;
+    flex-wrap: wrap;
+    box-shadow: 0 2px 6px rgba(15, 45, 70, 0.04);
+}
+
+.filtro-form {
+    width: 100%;
+    display: flex;
+    align-items: flex-end;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.campo-busca {
+    flex: 1;
+    min-width: 240px;
+}
+
+.campo-busca label {
+    display: block;
+    margin-bottom: 6px;
+    color: #34495e;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.campo-busca input,
+.campo-busca select,
+.filtros input[type="text"],
+.filtros input[type="date"],
+.filtros select {
+    width: 100%;
+    height: 40px;
+    padding: 8px 13px;
+    background: #ffffff;
+    border: 1px solid #d9e1e8;
+    border-radius: 6px;
+    color: #263746;
+    font-size: 14px;
+    outline: none;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.campo-busca input:focus,
+.campo-busca select:focus,
+.filtros input:focus,
+.filtros select:focus {
+    border-color: #185b8f;
+    box-shadow: 0 0 0 3px rgba(24, 91, 143, 0.10);
+}
+
+/* =========================================================
+   TABELAS E CARDS PADRÃO
+========================================================= */
+.tabela-card {
+    overflow: hidden;
+    border-radius: 8px;
+    background: #ffffff;
+    border: 1px solid #e0e6ec;
+    box-shadow: 0 2px 6px rgba(15, 45, 70, 0.04);
+}
+
+.tabela-topo {
+    padding: 16px 20px;
+    border-bottom: 1px solid #e8edf1;
+    background: #ffffff;
+}
+
+.tabela-topo h2 {
+    margin: 0 0 4px 0;
+    color: #132f4c;
+    font-size: 17px;
+    font-weight: 700;
+}
+
+.tabela-topo span {
+    color: #7a8997;
+    font-size: 13px;
+}
+
+.tabela-wrapper {
+    overflow-x: auto;
+    background: #ffffff;
+}
+
+.tabela-wrapper table {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: left;
+}
+
+.tabela-wrapper th,
+.tabela-wrapper td {
+    padding: 14px 16px;
+    border-bottom: 1px solid #e8edf1;
+    font-size: 14px;
+}
+
+.tabela-wrapper th {
+    background: #f1f4f7;
+    color: #34495e;
+    font-weight: 700;
+    font-size: 13px;
+    white-space: nowrap;
+}
+
+.tabela-wrapper td {
+    color: #435466;
+    vertical-align: middle;
+}
+
+.tabela-wrapper tbody tr:hover {
+    background: #f7fafc;
+}
+
+.tabela-wrapper tbody tr:last-child td {
+    border-bottom: none;
+}
+
+/* =========================================================
+   ALERTAS E BADGES PADRÃO
+========================================================= */
+.alerta {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 13px 16px;
+    margin-bottom: 20px;
+    border-radius: 7px;
+    font-size: 14px;
+}
+
+.alerta.sucesso {
+    background: #edf8f0;
+    color: #2e7d32;
+    border: 1px solid #c8e6c9;
+}
+
+.badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 5px 10px;
+    border-radius: 5px;
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.badge.ativo, .badge.sucesso {
+    background: #edf8f0;
+    color: #2e7d32;
+    border: 1px solid #c8e6c9;
+}
+
+.badge.inativo, .badge.perigo {
+    background: #fff1f1;
+    color: #c62828;
+    border: 1px solid #f3caca;
+}
+
+.badge.neutro {
+    background: #f1f4f7;
+    color: #5f6f7e;
+    border: 1px solid #dce3e8;
+}
+
+/* =========================================================
+   RESPONSIVIDADE GLOBAL
+========================================================= */
+@media (max-width: 768px) {
+    .page-container {
+        padding: 20px 12px;
+    }
+
+    .container {
+        padding: 20px;
+    }
+
+    .titulo-pagina {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .btn-novo, .btn-filtrar, .btn-limpar {
+        width: 100%;
+    }
+
+    .filtro-form {
+        flex-direction: column;
+        align-items: stretch;
+    }
 }
