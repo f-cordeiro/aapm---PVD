@@ -77,3 +77,16 @@ def tela_inicial(
         url="/pdv/",
         status_code=302
     )
+
+
+
+from fastapi.responses import HTMLResponse
+
+@app.exception_handler(404)
+async def pagina_nao_encontrada(request: Request, exc):
+    return templates.TemplateResponse(
+        request,
+        "erros/404.html",
+        {},
+        status_code=404
+    )

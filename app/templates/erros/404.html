@@ -1,0 +1,260 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>404 — Página não encontrada | Pizzaria Coliseu</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --red: #A9321A;
+            --red-dark: #842714;
+            --green: #2D663A;
+            --cream: #FFFDF7;
+            --beige: #D1B898;
+            --text: #26352A;
+            --muted: #858B83;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 30px 20px;
+            background: var(--red);
+            font-family: "Inter", sans-serif;
+        }
+
+        .error-container {
+            width: 100%;
+            max-width: 650px;
+            padding: 65px 45px;
+            background: var(--cream);
+            border-radius: 28px;
+            text-align: center;
+            box-shadow: 0 25px 70px rgba(0, 0, 0, .16);
+            animation: aparecer .5s ease;
+        }
+
+        .logo {
+            width: 115px;
+            height: 115px;
+            margin: 0 auto 25px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #F8EEE4;
+            border-radius: 50%;
+        }
+
+        .logo svg {
+            width: 78px;
+            height: 78px;
+        }
+
+        .marca {
+            color: var(--red);
+            font-size: 13px;
+            font-weight: 800;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            margin-bottom: 28px;
+        }
+
+        .codigo {
+            color: var(--red);
+            font-size: clamp(75px, 15vw, 115px);
+            font-weight: 900;
+            line-height: 1;
+            letter-spacing: -7px;
+            margin-bottom: 15px;
+        }
+
+        h1 {
+            color: var(--text);
+            font-size: clamp(23px, 5vw, 30px);
+            font-weight: 800;
+            margin-bottom: 14px;
+        }
+
+        .descricao {
+            max-width: 420px;
+            margin: 0 auto;
+            color: var(--muted);
+            font-size: 15px;
+            line-height: 1.8;
+        }
+
+        .separador {
+            width: 55px;
+            height: 4px;
+            margin: 30px auto;
+            background: var(--beige);
+            border-radius: 10px;
+        }
+
+        .acoes {
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .botao {
+            min-height: 48px;
+            padding: 0 24px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 9px;
+            border-radius: 12px;
+            text-decoration: none;
+            font-family: inherit;
+            font-size: 13px;
+            font-weight: 700;
+            transition: .2s ease;
+        }
+
+        .botao-principal {
+            background: var(--red);
+            color: white;
+        }
+
+        .botao-principal:hover {
+            background: var(--red-dark);
+            transform: translateY(-2px);
+        }
+
+        .botao-secundario {
+            background: #EDF1E9;
+            color: var(--green);
+        }
+
+        .botao-secundario:hover {
+            background: #DFE8DC;
+            transform: translateY(-2px);
+        }
+
+        .rodape {
+            margin-top: 42px;
+            padding-top: 22px;
+            border-top: 1px solid #E9E5DC;
+            color: #A0A49D;
+            font-size: 11px;
+            font-weight: 500;
+        }
+
+        @keyframes aparecer {
+            from {
+                opacity: 0;
+                transform: translateY(15px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @media (max-width: 480px) {
+            .error-container {
+                padding: 45px 23px;
+                border-radius: 22px;
+            }
+
+            .acoes {
+                flex-direction: column;
+            }
+
+            .botao {
+                width: 100%;
+            }
+
+            .codigo {
+                letter-spacing: -4px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <main class="error-container">
+
+        <div class="logo">
+            <!-- LOGO PIZZA COLISEU -->
+            <svg viewBox="0 0 100 100" fill="none"
+                xmlns="http://www.w3.org/2000/svg">
+
+                <path d="M17 18L84 39L43 85L17 18Z"
+                    fill="#D1B898"
+                    stroke="#842714"
+                    stroke-width="4"
+                    stroke-linejoin="round"/>
+
+                <path d="M17 18C35 12 63 22 84 39"
+                    stroke="#A9321A"
+                    stroke-width="8"
+                    stroke-linecap="round"/>
+
+                <circle cx="39" cy="35" r="5" fill="#A9321A"/>
+                <circle cx="57" cy="43" r="5" fill="#A9321A"/>
+                <circle cx="44" cy="59" r="5" fill="#A9321A"/>
+
+                <path d="M29 29L34 34M51 28L55 33"
+                    stroke="#FFFDF7"
+                    stroke-width="3"
+                    stroke-linecap="round"/>
+
+            </svg>
+        </div>
+
+        <div class="marca">Pizzaria Coliseu</div>
+
+        <div class="codigo">404</div>
+
+        <h1>Ops! Essa página saiu do forno?</h1>
+
+        <p class="descricao">
+            Parece que essa página não existe ou foi movida.
+            Mas não se preocupe, você ainda pode voltar
+            e continuar utilizando nosso sistema.
+        </p>
+
+        <div class="separador"></div>
+
+        <div class="acoes">
+
+            <a href="/" class="botao botao-principal">
+                <span>⌂</span>
+                Voltar ao início
+            </a>
+
+            <a href="javascript:history.back()" class="botao botao-secundario">
+                Voltar à página anterior
+            </a>
+
+        </div>
+
+        <footer class="rodape">
+            © {{ 2026 }} Pizzaria Coliseu · Todos os direitos reservados.
+        </footer>
+
+    </main>
+
+</body>
+</html>
