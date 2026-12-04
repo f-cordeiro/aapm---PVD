@@ -6,10 +6,7 @@
 <link rel="stylesheet" href="/static/produtos-css/index.css">
 
 <!-- Font Awesome: ícones utilizados nos cards de produtos -->
-<link
-    rel="stylesheet"
-    href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"
->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
 {% endblock %}
 
 {% block content %}
@@ -29,10 +26,7 @@
             <p>Confira os produtos disponíveis.</p>
         </div>
 
-        <a
-            href="/produtos/form"
-            class="btn-administracao"
-        >
+        <a href="/produtos/form" class="btn-administracao">
             Gerenciamento
         </a>
 
@@ -45,12 +39,8 @@
 
         <i class="fa-solid fa-magnifying-glass"></i>
 
-        <input
-            type="text"
-            id="buscarProduto"
-            placeholder="Buscar produto por nome..."
-            aria-label="Buscar produto por nome"
-        >
+        <input type="text" id="buscarProduto" placeholder="Buscar produto por nome..."
+            aria-label="Buscar produto por nome">
 
     </div>
 
@@ -69,20 +59,12 @@
 
                 {% if produto.imagem_path %}
 
-                <img
-                    src="/static/{{ produto.imagem_path }}"
-                    alt="{{ produto.nome }}"
-                    onerror="
+                <img src="/static/{{ produto.imagem_path }}" alt="{{ produto.nome }}" onerror="
                         this.style.display='none';
                         this.nextElementSibling.style.display='flex';
-                    "
-                >
+                    ">
 
-                <div
-                    class="imagem-sem-produto"
-                    style="display: none;"
-                    aria-hidden="true"
-                >
+                <div class="imagem-sem-produto" style="display: none;" aria-hidden="true">
                     <i class="fa-solid fa-box"></i>
                 </div>
 
@@ -97,20 +79,22 @@
 
                 <!-- ETIQUETA DE ESTOQUE -->
 
-                <span class="estoque-tag">
+                <!-- ETIQUETA DE ESTOQUE -->
+
+                <span
+                    class="estoque-tag {% if produto.estoque_atual == 0 %}esgotado{% elif produto.estoque_atual <= 5 %}baixo{% endif %}">
 
                     {% if produto.estoque_atual > 0 %}
 
-                        {{ produto.estoque_atual }} em estoque
+                    {{ produto.estoque_atual }} em estoque
 
                     {% else %}
 
-                        Sem estoque
+                    Sem estoque
 
                     {% endif %}
 
                 </span>
-
             </div>
 
 
@@ -124,11 +108,11 @@
 
                     {% if produto.categoria %}
 
-                        {{ produto.categoria.nome }}
+                    {{ produto.categoria.nome }}
 
                     {% else %}
 
-                        Sem categoria
+                    Sem categoria
 
                     {% endif %}
 
@@ -166,10 +150,7 @@
 
             <p>Os produtos cadastrados aparecerão aqui.</p>
 
-            <a
-                href="/produtos/form"
-                class="btn-cadastrar-produto"
-            >
+            <a href="/produtos/form" class="btn-cadastrar-produto">
                 <i class="fa-solid fa-plus"></i>
                 Cadastrar produto
             </a>

@@ -1,457 +1,682 @@
 {% extends "base.html" %}
 
-{% block title %}Clientes | AAPM SENAI{% endblock %}
+{% block title %}Clientes — Pizzaria Coliseu{% endblock %}
 
 {% block extra_css %}
-
 <link rel="stylesheet" href="/static/clientes-css/index.css">
 {% endblock %}
 
 {% block content %}
 
-<main class="container">
+<main class="clientes-page">
+
+    <div class="clientes-panel">
+
+        <!-- CABEÇALHO -->
+
+        <header class="clientes-header">
+
+            <div>
+                <span class="marca-label">PIZZARIA COLISEU · RELACIONAMENTO</span>
+                <h1>Clientes & Fidelidade</h1>
+                <p>Gerencie seus clientes e benefícios da Coliseu.</p>
+            </div>
+
+            <a href="/clientes/novo" class="btn-novo">
+                <span>＋</span>
+                Novo cliente
+            </a>
+
+        </header>
 
 
-<!-- =================================================
-     TÍTULO
-================================================== -->
+        <!-- MENSAGENS -->
 
-<section class="titulo-pagina">
-
-    <div>
-
-        <h1>
-            Clientes e Associados
-        </h1>
-
-    </div>
-
-    <a
-        href="/clientes/novo"
-        class="btn-novo"
-    >
-        + Novo cliente
-    </a>
-
-</section>
-
-
-<!-- =================================================
-     MENSAGENS
-================================================== -->
-
-{% if request.query_params.get('criado') == 'ok' %}
-
-<div class="alerta sucesso">
-
-    <span class="alerta-icone">
-        ✓
-    </span>
-
-    Cliente cadastrado com sucesso!
-
-</div>
-
-{% endif %}
-
-
-{% if request.query_params.get('editado') == 'ok' %}
-
-<div class="alerta sucesso">
-
-    <span class="alerta-icone">
-        ✓
-    </span>
-
-    Cliente atualizado com sucesso!
-
-</div>
-
-{% endif %}
-
-
-<!-- =================================================
-     RESUMO
-================================================== -->
-
-<section class="resumo">
-
-    <div class="resumo-card">
-
-        <div class="resumo-icone">
-            👥
+        {% if request.query_params.get('criado') == 'ok' %}
+        <div class="alerta sucesso">
+            <span class="alerta-icone">✓</span>
+            Cliente cadastrado com sucesso!
         </div>
-
-        <div>
-
-            <span>
-                Associados ativos
-            </span>
-
-            <strong>
-                {{ total_associados }}
-            </strong>
-
-        </div>
-
-    </div>
-
-</section>
-
-
-<!-- =================================================
-     FILTROS
-================================================== -->
-
-<section class="filtros">
-
-    <form
-        method="get"
-        action="/clientes/"
-        class="filtro-form"
-    >
-
-        <div class="campo-busca">
-
-            <label for="busca">
-                Buscar cliente
-            </label>
-
-            <input
-                type="text"
-                id="busca"
-                name="busca"
-                placeholder="Nome ou matrícula..."
-                value="{{ busca }}"
-            >
-
-        </div>
-
-
-        <label class="checkbox-associado">
-
-            <input
-                type="checkbox"
-                name="apenas_associados"
-                value="true"
-                {% if apenas_associados %}
-                    checked
-                {% endif %}
-            >
-
-            <span>
-                Apenas associados
-            </span>
-
-        </label>
-
-
-        <button
-            type="submit"
-            class="btn-filtrar"
-        >
-             Filtrar
-        </button>
-
-
-        {% if busca or apenas_associados %}
-
-        <a
-            href="/clientes/"
-            class="btn-limpar"
-        >
-            Limpar
-        </a>
-
         {% endif %}
 
-    </form>
+        {% if request.query_params.get('editado') == 'ok' %}
+        <div class="alerta sucesso">
+            <span class="alerta-icone">✓</span>
+            Cliente atualizado com sucesso!
+        </div>
+        {% endif %}
 
-</section>
+
+        <!-- INDICADORES -->
+
+        <section class="indicadores">
+
+            <article class="indicador-card">
+
+                <div class="indicador-icone vermelho">
+                    <i data-lucide="users"></i>
+                </div>
+
+                <div class="indicador-info">
+                    <span>Clientes ativos</span>
+                    <strong>{{ total_clientes }}</strong>
+                    <small>Base de clientes da pizzaria</small>
+                </div>
+
+            </article>
 
 
-<!-- =================================================
-     TABELA
+            <article class="indicador-card destaque-verde">
+
+                <div class="indicador-icone verde">
+                    <i data-lucide="badge-check"></i>
+                </div>
+
+                <div class="indicador-info">
+                    <span>Associados ativos</span>
+                    <strong>{{ total_associados }}</strong>
+                    <small>Com benefício de 10% de desconto</small>
+                </div>
+
+            </article>
+
+
+            <article class="indicador-card">
+
+                <div class="indicador-icone neutro">
+                    <i data-lucide="user-round-x"></i>
+                </div>
+
+                <div class="indicador-info">
+                    <span>Clientes inativos</span>
+                    <strong>{{ total_inativos }}</strong>
+                    <small>Cadastros desativados</small>
+                </div>
+
+            </article>
+
+        </section>
+
+
+        <!-- FILTROS -->
+
+        <section class="filtros-card">
+
+            <div class="filtros-heading">
+                <div class="filtros-titulo">
+                    <i data-lucide="search"></i>
+                    <div>
+                        <h2>Buscar clientes</h2>
+                        <p>Encontre clientes pelo nome ou identificação.</p>
+                    </div>
+                </div>
+            </div>
+
+            <form method="get" action="/clientes/" class="filtro-form">
+
+                <div class="campo-busca">
+
+                    <i data-lucide="search"></i>
+
+                    <input type="text" id="busca" name="busca" placeholder="Digite o nome ou identificação do cliente"
+                        value="{{ busca }}">
+
+                </div>
+
+
+                <label class="checkbox-associado">
+
+                    <input type="checkbox" name="apenas_associados" value="true" {% if apenas_associados %}checked{%
+                        endif %}>
+
+                    <span class="checkbox-custom"></span>
+
+                    <span>Apenas associados</span>
+
+                </label>
+
+
+                <button type="submit" class="btn-filtrar">
+                    Filtrar
+                </button>
+
+
+                {% if busca or apenas_associados %}
+                <a href="/clientes/" class="btn-limpar">
+                    Limpar filtros
+                </a>
+                {% endif %}
+
+            </form>
+
+        </section>
+
+
+        <!-- TABELA DE CLIENTES -->
+
+        <section class="tabela-card">
+
+            <div class="tabela-topo">
+
+                <div>
+                    <span class="secao-label">CADASTROS</span>
+                    <h2>Clientes cadastrados</h2>
+                    <p>
+                        {{ total_registros }}
+                        cliente{% if total_registros != 1 %}s{% endif %}
+                        encontrado{% if total_registros != 1 %}s{% endif %}
+                    </p>
+                </div>
+
+                <span class="tabela-icone">
+                    <i data-lucide="contact-round"></i>
+                </span>
+
+            </div>
+
+
+            <div class="tabela-wrapper">
+
+                <table>
+
+                    <thead>
+                        <tr>
+                            <th>Cliente</th>
+                            <th>Identificação</th>
+                            <th>Telefone</th>
+                            <th>Fidelidade</th>
+                            <th>Status</th>
+                            <th class="th-acoes">Ações</th>
+                        </tr>
+                    </thead>
+
+
+                    <tbody>
+
+                        {% for c in clientes %}
+
+                        <tr>
+
+                            <!-- CLIENTE -->
+
+                            <td>
+
+                                <div class="cliente-identidade">
+
+                                    <div class="cliente-avatar">
+                                        {{ c.nome[:1]|upper }}
+                                    </div>
+
+                                    <div class="cliente-dados">
+                                        <strong>{{ c.nome }}</strong>
+                                        <small>Cliente #{{ c.id }}</small>
+                                    </div>
+
+                                </div>
+
+                            </td>
+
+
+                            <!-- IDENTIFICAÇÃO -->
+
+                            <td>
+
+                                {% if c.matricula %}
+                                <span class="identificacao">
+                                    {{ c.matricula }}
+                                </span>
+                                {% else %}
+                                <span class="sem-dado">Não informado</span>
+                                {% endif %}
+
+                            </td>
+
+
+                            <!-- TELEFONE -->
+
+                            <td>
+
+                                {% if c.telefone %}
+                                <span class="telefone">
+                                    <i data-lucide="phone"></i>
+                                    {{ c.telefone }}
+                                </span>
+                                {% else %}
+                                <span class="sem-dado">Não informado</span>
+                                {% endif %}
+
+                            </td>
+
+
+                            <!-- FIDELIDADE -->
+
+                            <td>
+
+                                {% if c.is_associado %}
+
+                                <div class="fidelidade associado">
+                                    <i data-lucide="badge-check"></i>
+                                    Associado
+                                </div>
+
+                                <small class="beneficio">
+                                    10% de desconto
+                                </small>
+
+                                {% else %}
+
+                                <div class="fidelidade comum">
+                                    Cliente comum
+                                </div>
+
+                                {% endif %}
+
+                            </td>
+
+
+                            <!-- STATUS -->
+
+                            <td>
+
+                                {% if c.ativo %}
+                                <span class="status-badge ativo">
+                                    <span></span>
+                                    Ativo
+                                </span>
+                                {% else %}
+                                <span class="status-badge inativo">
+                                    <span></span>
+                                    Inativo
+                                </span>
+                                {% endif %}
+
+                            </td>
+
+
+                            <!-- AÇÕES -->
+
+                            <td>
+
+                                <div class="acoes">
+
+                                    <a href="/clientes/{{ c.id }}/editar" class="btn-editar" title="Editar cliente">
+                                        <i data-lucide="pencil"></i>
+                                        Editar
+                                    </a>
+
+
+                                    <form action="/clientes/{{ c.id }}/toggle-ativo" method="post"
+                                        class="form-toggle-cliente" data-nome="{{ c.nome }}"
+                                        data-acao="{% if c.ativo %}desativar{% else %}ativar{% endif %}">
+
+                                        <button type="submit"
+                                            class="{% if c.ativo %}btn-desativar{% else %}btn-ativar{% endif %}">
+
+                                            {% if c.ativo %}
+                                            <i data-lucide="user-round-x"></i>
+                                            Desativar
+                                            {% else %}
+                                            <i data-lucide="user-round-check"></i>
+                                            Ativar
+                                            {% endif %}
+
+                                        </button>
+
+                                    </form>
+
+                                </div>
+
+                            </td>
+
+                        </tr>
+
+                        {% endfor %}
+
+
+                        {% if not clientes %}
+
+                        <tr>
+                            <td colspan="6" class="nenhum-cliente">
+
+                                <div class="vazio-icone">
+                                    <i data-lucide="users-round"></i>
+                                </div>
+
+                                <h3>Nenhum cliente encontrado</h3>
+
+                                <p>
+                                    Não encontramos clientes com os filtros informados.
+                                    Experimente outra busca ou cadastre um novo cliente.
+                                </p>
+
+                                <a href="/clientes/novo" class="btn-novo-vazio">
+                                    ＋ Cadastrar cliente
+                                </a>
+
+                            </td>
+                        </tr>
+
+                        {% endif %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+            <!-- PAGINAÇÃO -->
+
+            {% if total_paginas > 1 %}
+
+            <nav class="paginacao" aria-label="Paginação de clientes">
+
+                <div class="paginacao-info">
+                    Página <strong>{{ pagina }}</strong>
+                    de <strong>{{ total_paginas }}</strong>
+                </div>
+
+                <div class="paginacao-controles">
+
+                    {% if pagina > 1 %}
+
+                    <a href="{{ url_primeira_pagina }}" class="pagina-botao" aria-label="Primeira página">
+                        «
+                    </a>
+
+                    <a href="{{ url_anterior }}" class="pagina-botao" aria-label="Página anterior">
+                        ‹
+                    </a>
+
+                    {% else %}
+
+                    <span class="pagina-botao desabilitado">«</span>
+                    <span class="pagina-botao desabilitado">‹</span>
+
+                    {% endif %}
+
+
+                    {% for item in paginas %}
+
+                    <a href="{{ item.url }}" class="pagina-numero {% if item.numero == pagina %}atual{% endif %}" {% if
+                        item.numero==pagina %}aria-current="page" {% endif %}>
+                        {{ item.numero }}
+                    </a>
+
+                    {% endfor %}
+
+
+                    {% if pagina < total_paginas %} <a href="{{ url_proxima }}" class="pagina-botao"
+                        aria-label="Próxima página">
+                        ›
+                        </a>
+
+                        <a href="{{ url_ultima_pagina }}" class="pagina-botao" aria-label="Última página">
+                            »
+                        </a>
+
+                        {% else %}
+
+                        <span class="pagina-botao desabilitado">›</span>
+                        <span class="pagina-botao desabilitado">»</span>
+
+                        {% endif %}
+
+                </div>
+
+            </nav>
+
+            {% endif %}
+            <footer class="tabela-footer">
+                <span>COLISEU · GESTÃO DE CLIENTES</span>
+                <span>{{ total_registros }} registro(s) nesta consulta</span>
+            </footer>
+
+        </section>
+
+    </div>
+
+    <!-- =================================================
+     MODAL DE CONFIRMAÇÃO DE CLIENTE
 ================================================== -->
 
-<section class="tabela-card">
+    <div class="confirmacao-overlay" id="modalConfirmacaoCliente" hidden>
 
-    <div class="tabela-topo">
+        <div class="confirmacao-card" role="dialog" aria-modal="true" aria-labelledby="confirmacaoTitulo"
+            aria-describedby="confirmacaoDescricao" tabindex="-1">
 
-        <div>
+            <button type="button" class="confirmacao-fechar" id="fecharConfirmacao" aria-label="Fechar janela">
+                ×
+            </button>
 
-            <h2>
-                Clientes cadastrados
+
+            <!-- ÍCONE -->
+
+            <div class="confirmacao-icone" id="confirmacaoIcone">
+                <i data-lucide="user-round-x"></i>
+            </div>
+
+
+            <!-- TEXTO -->
+
+            <span class="confirmacao-label">
+                PIZZARIA COLISEU
+            </span>
+
+            <h2 id="confirmacaoTitulo">
+                Desativar cliente?
             </h2>
 
-            <span>
-                {{ clientes|length }}
-                cliente{% if clientes|length != 1 %}s{% endif %}
-            </span>
+            <p id="confirmacaoDescricao">
+                Tem certeza de que deseja alterar este cadastro?
+            </p>
+
+
+            <!-- IDENTIFICAÇÃO -->
+
+            <div class="confirmacao-cliente">
+                <span>Cliente selecionado</span>
+
+                <strong id="confirmacaoNome">
+                    Nome do cliente
+                </strong>
+            </div>
+
+
+            <!-- AÇÕES -->
+
+            <div class="confirmacao-acoes">
+
+                <button type="button" class="confirmacao-cancelar" id="cancelarConfirmacao">
+                    Voltar
+                </button>
+
+                <button type="button" class="confirmacao-confirmar desativar" id="confirmarAcao">
+                    Desativar cliente
+                </button>
+
+            </div>
+
+
+            <small class="confirmacao-nota" id="confirmacaoNota">
+                Você poderá reativar este cadastro posteriormente.
+            </small>
 
         </div>
 
     </div>
 
-
-    <div class="tabela-wrapper">
-
-        <table>
-
-            <thead>
-
-                <tr>
-
-                    <th>
-                        Nome
-                    </th>
-
-                    <th>
-                        Matrícula
-                    </th>
-
-                    <th>
-                        Telefone
-                    </th>
-
-                    <th>
-                        Associado
-                    </th>
-
-                    <th>
-                        Status
-                    </th>
-
-                    <th>
-                        Ações
-                    </th>
-
-                </tr>
-
-            </thead>
-
-
-            <tbody>
-
-                {% for c in clientes %}
-
-                <tr>
-
-                    <!-- NOME -->
-
-                    <td>
-
-                        <div class="cliente-nome">
-
-                            <div class="avatar">
-                                {{ c.nome[0]|upper }}
-                            </div>
-
-                            <div>
-
-                                <strong>
-                                    {{ c.nome }}
-                                </strong>
-
-                                <small>
-                                    ID #{{ c.id }}
-                                </small>
-
-                            </div>
-
-                        </div>
-
-                    </td>
-
-
-                    <!-- MATRÍCULA -->
-
-                    <td>
-
-                        {% if c.matricula %}
-
-                            <span class="matricula">
-                                {{ c.matricula }}
-                            </span>
-
-                        {% else %}
-
-                            <span class="sem-dado">
-                                —
-                            </span>
-
-                        {% endif %}
-
-                    </td>
-
-
-                    <!-- TELEFONE -->
-
-                    <td>
-
-                        {% if c.telefone %}
-
-                            {{ c.telefone }}
-
-                        {% else %}
-
-                            <span class="sem-dado">
-                                —
-                            </span>
-
-                        {% endif %}
-
-                    </td>
-
-
-                    <!-- ASSOCIADO -->
-
-                    <td>
-
-                        {% if c.is_associado %}
-
-                            <span class="badge associado">
-                                ✓ Associado
-                            </span>
-
-                            <small class="desconto">
-                                10% de desconto
-                            </small>
-
-                        {% else %}
-
-                            <span class="badge comum">
-                                Cliente
-                            </span>
-
-                        {% endif %}
-
-                    </td>
-
-
-                    <!-- STATUS -->
-
-                    <td>
-
-                        {% if c.ativo %}
-
-                            <span class="badge ativo">
-                                Ativo
-                            </span>
-
-                        {% else %}
-
-                            <span class="badge inativo">
-                                Inativo
-                            </span>
-
-                        {% endif %}
-
-                    </td>
-
-
-                    <!-- AÇÕES -->
-
-                    <td>
-
-                        <div class="acoes">
-
-                            <a
-                                href="/clientes/{{ c.id }}/editar"
-                                class="btn-editar"
-                            >
-                                ✎
-
-                                <span>
-                                    Editar
-                                </span>
-
-                            </a>
-
-
-                            <form
-                                action="/clientes/{{ c.id }}/toggle-ativo"
-                                method="post"
-                            >
-
-                                <button
-                                    type="submit"
-                                    class="{% if c.ativo %}btn-desativar{% else %}btn-ativar{% endif %}"
-                                >
-
-                                    {% if c.ativo %}
-
-                                        ⏸
-                                        <span>
-                                            Desativar
-                                        </span>
-
-                                    {% else %}
-
-                                        ✓
-                                        <span>
-                                            Ativar
-                                        </span>
-
-                                    {% endif %}
-
-                                </button>
-
-                            </form>
-
-                        </div>
-
-                    </td>
-
-                </tr>
-
-                {% endfor %}
-
-
-                {% if not clientes %}
-
-                <tr>
-
-                    <td
-                        colspan="6"
-                        class="nenhum-cliente"
-                    >
-
-                        <div class="vazio-icone">
-                            👥
-                        </div>
-
-                        <h3>
-                            Nenhum cliente encontrado
-                        </h3>
-
-                        <p>
-                            Tente alterar os filtros ou cadastre
-                            um novo cliente.
-                        </p>
-
-                        <a
-                            href="/clientes/novo"
-                            class="btn-novo-vazio"
-                        >
-                            + Cadastrar cliente
-                        </a>
-
-                    </td>
-
-                </tr>
-
-                {% endif %}
-
-            </tbody>
-
-        </table>
-
-    </div>
-
-</section>
-
-
 </main>
+
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+
+        const modal = document.getElementById("modalConfirmacaoCliente");
+
+        const titulo = document.getElementById("confirmacaoTitulo");
+        const descricao = document.getElementById("confirmacaoDescricao");
+        const nomeCliente = document.getElementById("confirmacaoNome");
+
+        const icone = document.getElementById("confirmacaoIcone");
+        const confirmar = document.getElementById("confirmarAcao");
+        const cancelar = document.getElementById("cancelarConfirmacao");
+        const fechar = document.getElementById("fecharConfirmacao");
+        const nota = document.getElementById("confirmacaoNota");
+
+        if (!modal) return;
+
+        let formularioPendente = null;
+        let elementoAnterior = null;
+
+
+        // =================================================
+        // ABRIR MODAL
+        // =================================================
+
+        document.querySelectorAll(".form-toggle-cliente").forEach(form => {
+
+            form.addEventListener("submit", function (event) {
+
+                event.preventDefault();
+
+                formularioPendente = form;
+                elementoAnterior = document.activeElement;
+
+                const nome = form.dataset.nome;
+                const acao = form.dataset.acao;
+
+                nomeCliente.textContent = nome;
+
+                if (acao === "desativar") {
+
+                    titulo.textContent = "Desativar cliente?";
+
+                    descricao.textContent =
+                        "Tem certeza de que deseja desativar este cadastro?";
+
+                    confirmar.textContent = "Sim, desativar";
+
+                    confirmar.className =
+                        "confirmacao-confirmar desativar";
+
+                    icone.className =
+                        "confirmacao-icone icone-desativar";
+
+                    icone.innerHTML =
+                        '<i data-lucide="user-round-x"></i>';
+
+                    nota.textContent =
+                        "Você poderá reativar este cadastro posteriormente.";
+
+                } else {
+
+                    titulo.textContent = "Reativar cliente?";
+
+                    descricao.textContent =
+                        "Deseja liberar novamente o cadastro deste cliente?";
+
+                    confirmar.textContent = "Sim, reativar";
+
+                    confirmar.className =
+                        "confirmacao-confirmar ativar";
+
+                    icone.className =
+                        "confirmacao-icone icone-ativar";
+
+                    icone.innerHTML =
+                        '<i data-lucide="user-round-check"></i>';
+
+                    nota.textContent =
+                        "O cliente voltará a ficar ativo no sistema.";
+                }
+
+                modal.hidden = false;
+
+                document.body.classList.add("modal-cliente-aberto");
+
+                if (window.lucide) {
+                    window.lucide.createIcons();
+                }
+
+                confirmar.focus();
+
+            });
+
+        });
+
+
+        // =================================================
+        // FECHAR MODAL
+        // =================================================
+
+        function fecharModal() {
+
+            modal.hidden = true;
+
+            document.body.classList.remove("modal-cliente-aberto");
+
+            formularioPendente = null;
+
+            if (elementoAnterior) {
+                elementoAnterior.focus();
+            }
+
+        }
+
+
+        cancelar.addEventListener("click", fecharModal);
+
+        fechar.addEventListener("click", fecharModal);
+
+
+        // =================================================
+        // FECHAR AO CLICAR FORA
+        // =================================================
+
+        modal.addEventListener("click", function (event) {
+
+            if (event.target === modal) {
+                fecharModal();
+            }
+
+        });
+
+
+        // =================================================
+        // FECHAR COM ESC
+        // =================================================
+
+        document.addEventListener("keydown", function (event) {
+
+            if (event.key === "Escape" && !modal.hidden) {
+                fecharModal();
+            }
+
+        });
+
+
+        // =================================================
+        // CONFIRMAR AÇÃO
+        // =================================================
+
+        confirmar.addEventListener("click", function () {
+
+            if (!formularioPendente) return;
+
+            const form = formularioPendente;
+
+            confirmar.disabled = true;
+
+            confirmar.textContent = "Processando...";
+
+            // Envia o formulário para a rota original.
+            // O método submit() evita disparar novamente
+            // o evento de confirmação personalizado.
+
+            form.submit();
+
+        });
+
+    });
+</script>
+
 
 {% endblock %}

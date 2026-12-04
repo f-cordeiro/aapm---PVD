@@ -1,156 +1,476 @@
+
 :root {
-    --azul-principal: #15588a;
-    --azul-hover: #124b76;
-    --azul-claro: #eef5fa;
-    --fundo: #f4f6f8;
-    --branco: #ffffff;
-    --texto: #132f4c;
-    --texto-corpo: #263746;
-    --texto-suave: #7a8997;
-    --borda: #e0e6ec;
-    --verde: #2e7d32;
-    --fundo-header-tabela: #f1f4f7;
-    --sombra: 0 2px 8px rgba(15, 45, 70, 0.06);
+    --vermelho: #A9321A;
+    --vermelho-escuro: #842714;
+    --verde: #2D663A;
+    --verde-escuro: #153D27;
+    --bege: #D1B898;
+    --creme: #FFFDF7;
+    --fundo: #A9321A;
+    --texto: #26352A;
+    --cinza: #858B83;
+    --borda: #E9E5DC;
+    --sombra: 0 12px 35px rgba(48, 25, 16, 0.13);
 }
 
 * {
     box-sizing: border-box;
 }
 
+/* FUNDO */
+
 body {
     margin: 0;
-    padding: 30px 20px;
+    padding: 35px 20px;
     background: var(--fundo);
-    color: var(--texto-corpo);
-    font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, "Roboto", sans-serif;
+    color: var(--texto);
+    font-family: Inter, "Segoe UI", Arial, sans-serif;
     font-size: 14px;
     line-height: 1.5;
 }
 
-/* Cartão Principal — EXATO IGUAL A CLIENTES (1280px) */
-.container {
+/* CONTAINER PRINCIPAL */
+
+.historico-container {
     width: 100%;
-    max-width: 1280px;
+    max-width: 1400px;
     margin: 0 auto;
-    padding: 30px;
-    background: var(--branco);
-    border: 1px solid var(--borda);
-    border-radius: 10px;
+    padding: 32px;
+    border: 1px solid rgba(255, 255, 255, 0.35);
+    border-radius: 14px;
+    background: var(--creme);
     box-shadow: var(--sombra);
 }
 
-/* Cabeçalho */
+/* CABEÇALHO */
+
 .header-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
     margin-bottom: 25px;
 }
 
-h1 {
+.header-info {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.header-label {
+    color: var(--vermelho);
+    font-size: 10px;
+    font-weight: 900;
+    letter-spacing: 2px;
+}
+
+.header-top h1 {
     margin: 0;
-    color: var(--texto);
-    font-size: 24px;
-    font-weight: 700;
+    color: var(--verde-escuro);
+    font-size: 26px;
+    font-weight: 900;
+    letter-spacing: -0.7px;
 }
 
 .header-top p {
-    margin: 4px 0 0 0;
-    color: var(--texto-suave);
-    font-size: 14px;
+    margin: 3px 0 0;
+    color: var(--cinza);
+    font-size: 13px;
 }
 
-/* Tabela */
+.header-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 48px;
+    height: 48px;
+    border: 1px solid #E9D9C4;
+    border-radius: 12px;
+    background: #F8EFE2;
+    color: var(--vermelho);
+    font-size: 24px;
+}
+
+/* LEGENDA */
+
+.historico-legenda {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 15px;
+    color: var(--cinza);
+    font-size: 11px;
+    font-weight: 600;
+}
+
+.legenda-ponto {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--verde);
+}
+
+/* TABELA */
+
+.tabela-wrapper {
+    width: 100%;
+    overflow-x: auto;
+    border: 1px solid var(--borda);
+    border-radius: 10px;
+    background: white;
+}
+
 table {
     width: 100%;
-    border: 1px solid var(--borda);
+    min-width: 950px;
     border-collapse: separate;
     border-spacing: 0;
-    border-radius: 8px;
-    overflow: hidden;
-    background: var(--branco);
-    margin-bottom: 24px;
+    background: white;
 }
 
 thead {
-    background: var(--fundo-header-tabela);
+    background: #F3F0E8;
 }
 
 th {
-    padding: 14px 16px;
-    border: 0;
-    border-bottom: 1px solid #e8edf1;
-    color: #34495e;
-    font-size: 13px;
-    font-weight: 700;
+    padding: 15px 16px;
+    border-bottom: 1px solid var(--borda);
+    color: var(--verde-escuro);
+    font-size: 11px;
+    font-weight: 900;
+    letter-spacing: 0.4px;
     text-align: left;
     white-space: nowrap;
 }
 
 td {
-    padding: 14px 16px;
-    border: 0;
-    border-top: 1px solid #e8edf1;
-    color: #435466;
-    font-size: 14px;
+    padding: 16px;
+    border-bottom: 1px solid #F0EDE6;
+    color: #606B61;
+    font-size: 12px;
     vertical-align: middle;
+    white-space: nowrap;
+}
+
+tbody tr:last-child td {
+    border-bottom: 0;
+}
+
+tbody tr {
+    transition: background 0.2s ease;
 }
 
 tbody tr:hover {
-    background: #f7fafc;
+    background: #FBF8F0;
 }
 
-/* Links na tabela */
-td a {
-    color: var(--azul-principal);
-    font-weight: 600;
-    text-decoration: none;
-}
+/* LINK DA VENDA */
 
-td a:hover {
-    color: var(--azul-hover);
-    text-decoration: underline;
-}
-
-/* Tag de desconto */
-td span {
-    color: var(--verde);
-    font-weight: 600;
-}
-
-/* Mensagem de tabela vazia */
-td.empty-msg {
-    color: var(--texto-suave);
-    text-align: center;
-    padding: 45px 18px;
-}
-
-/* Botão Secundário (← Voltar ao PDV) */
-.btn-secondary {
+.venda-link {
     display: inline-flex;
     align-items: center;
-    gap: 8px;
-    padding: 10px 17px;
-    border: 1px solid var(--azul-principal);
+    justify-content: center;
+    min-width: 38px;
+    padding: 6px 9px;
     border-radius: 6px;
-    background: var(--branco);
-    color: var(--azul-principal);
-    font-size: 14px;
-    font-weight: 600;
+    background: #F8EFE2;
+    color: var(--vermelho);
+    font-size: 12px;
+    font-weight: 900;
     text-decoration: none;
-    transition: background 0.2s ease, color 0.2s ease;
+    transition: 0.2s ease;
 }
 
-.btn-secondary:hover {
-    background: var(--azul-claro);
-    color: var(--azul-hover);
+.venda-link:hover {
+    background: var(--vermelho);
+    color: white;
 }
 
-/* Responsividade */
+/* DATA E CLIENTE */
+
+.data-venda {
+    color: #737D73;
+    font-variant-numeric: tabular-nums;
+}
+
+.cliente-nome {
+    color: var(--texto);
+    font-weight: 700;
+}
+
+.operador {
+    color: var(--cinza);
+    font-weight: 600;
+}
+
+/* QUANTIDADE DE ITENS */
+
+.quantidade-itens {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 27px;
+    height: 27px;
+    padding: 0 8px;
+    border-radius: 7px;
+    background: #EDF2E9;
+    color: var(--verde);
+    font-size: 11px;
+    font-weight: 900;
+}
+
+/* PAGAMENTO */
+
+.pagamentos {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 5px;
+}
+
+.pagamento-tag {
+    display: inline-flex;
+    align-items: center;
+    padding: 5px 8px;
+    border: 1px solid #DCE8DA;
+    border-radius: 5px;
+    background: #EDF4EA;
+    color: var(--verde);
+    font-size: 10px;
+    font-weight: 800;
+}
+
+.pagamento-secundario {
+    border-color: #E9DCC8;
+    background: #F8EFE2;
+    color: var(--vermelho);
+}
+
+.pagamento-nao-informado {
+    color: #A0A39C;
+    font-size: 11px;
+}
+
+/* DESCONTO */
+
+.desconto {
+    color: var(--verde);
+    font-size: 11px;
+    font-weight: 900;
+}
+
+.desconto small {
+    display: block;
+    margin-top: 3px;
+    color: #778477;
+    font-size: 10px;
+    font-weight: 600;
+}
+
+.sem-desconto {
+    color: #A0A39C;
+}
+
+/* VALOR TOTAL */
+
+.valor-total {
+    color: var(--verde-escuro);
+    font-size: 13px;
+    font-weight: 900;
+    font-variant-numeric: tabular-nums;
+}
+
+/* ESTADO VAZIO */
+
+.empty-msg {
+    padding: 55px 20px;
+    text-align: center;
+    white-space: normal;
+}
+
+.empty-icon {
+    margin-bottom: 10px;
+    color: var(--bege);
+    font-size: 32px;
+}
+
+.empty-msg strong,
+.empty-msg span {
+    display: block;
+}
+
+.empty-msg strong {
+    color: var(--verde-escuro);
+    font-size: 14px;
+}
+
+.empty-msg span {
+    margin-top: 5px;
+    color: var(--cinza);
+    font-size: 12px;
+}
+
+/* RODAPÉ */
+
+.historico-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    margin-top: 20px;
+    padding-top: 17px;
+    border-top: 1px solid var(--borda);
+    color: #999B91;
+    font-size: 9px;
+    font-weight: 800;
+    letter-spacing: 1px;
+}
+
+/* RESPONSIVIDADE */
+
 @media (max-width: 768px) {
-    .container {
-        padding: 20px;
+    body {
+        padding: 20px 12px;
     }
 
-    table {
-        display: block;
-        overflow-x: auto;
+    .historico-container {
+        padding: 20px 15px;
+        border-radius: 11px;
+    }
+
+    .header-top {
+        align-items: flex-start;
+    }
+
+    .header-top h1 {
+        font-size: 22px;
+    }
+
+    .header-icon {
+        width: 40px;
+        height: 40px;
+        font-size: 20px;
+    }
+
+    .historico-footer {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 7px;
+    }
+}
+
+@media (max-width: 380px) {
+    .historico-container {
+        padding: 17px 11px;
+    }
+
+    .header-top h1 {
+        font-size: 20px;
+    }
+}
+
+
+/* =========================================================
+   PAGINAÇÃO — HISTÓRICO COLISEU
+========================================================= */
+
+.historico-paginacao {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+
+    padding: 17px 20px;
+
+    border-top: 1px solid #E9E5DC;
+    background: #FFFEFA;
+}
+
+.historico-contagem {
+    display: inline-block;
+    margin-top: 10px;
+    color: #858B83;
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.historico-paginacao-info {
+    color: #858B83;
+    font-size: 11px;
+}
+
+.historico-paginacao-info strong {
+    color: #153D27;
+    font-weight: 900;
+}
+
+.historico-paginacao-info span {
+    color: #A09D91;
+}
+
+.historico-paginacao-controles {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+}
+
+.historico-pagina-seta,
+.historico-pagina-numero {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    min-width: 34px;
+    height: 34px;
+    padding: 0 9px;
+
+    border: 1px solid #E9E5DC;
+    border-radius: 7px;
+
+    background: #FFFFFF;
+    color: #26352A;
+
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 800;
+
+    text-decoration: none;
+
+    transition: .2s ease;
+}
+
+.historico-pagina-seta:hover,
+.historico-pagina-numero:hover {
+    border-color: #A9321A;
+    color: #A9321A;
+}
+
+.historico-pagina-numero.atual {
+    border-color: #A9321A;
+    background: #A9321A;
+    color: #FFFFFF;
+}
+
+.historico-pagina-seta.desabilitado {
+    background: #F5F3ED;
+    color: #C2C0B8;
+    cursor: not-allowed;
+}
+
+@media (max-width: 600px) {
+
+    .historico-paginacao {
+        align-items: center;
+        flex-direction: column;
+    }
+
+    .historico-paginacao-info {
+        text-align: center;
+    }
+
+    .historico-paginacao-controles {
+        flex-wrap: wrap;
+        justify-content: center;
     }
 }

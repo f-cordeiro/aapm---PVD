@@ -128,9 +128,13 @@ async def criar_produto(
     )
 
 
+
 # ============================================================
 # ADMINISTRAÇÃO DE PRODUTOS
+# PAGINAÇÃO E ORDENAÇÃO CRESCENTE POR ID
+# PIZZARIA COLISEU
 # ============================================================
+
 
 @router.get("/form", response_class=HTMLResponse)
 def produtos_form(
@@ -139,52 +143,70 @@ def produtos_form(
     categoria_id: int = 0,
     pagina: int = 1,
     db: Session = Depends(get_db),
-    admin = Depends(get_admin)
+    admin=Depends(get_admin)
 ):
-    POR_PAGINA = 15
 
-    if pagina < 1:
-        pagina = 1
+    # ========================================================
+    # CONFIGURAÇÃO DA PAGINAÇÃO
+    # ========================================================
 
-    query = db.query(Produto).filter(
-        Produto.ativo == True
-    )
+    POR_PAGINA = 5
+    pagina = max(1, pagina)
 
-    # Busca pelo nome
+    # ========================================================
+    # CONSULTA PRINCIPAL
+    # Inclui produtos ativos e inativos
+    # ========================================================
+
+    query = db.query(Produto)
+
+    # ========================================================
+    # BUSCA PELO NOME
+    # ========================================================
+
     if busca.strip():
         query = query.filter(
             Produto.nome.ilike(f"%{busca.strip()}%")
         )
 
-    # Filtro por categoria
+    # ========================================================
+    # FILTRO POR CATEGORIA
+    # ========================================================
+
     if categoria_id:
         query = query.filter(
             Produto.categoria_id == categoria_id
         )
 
-    # Total encontrado
+    # ========================================================
+    # TOTAL DE PRODUTOS
+    # ========================================================
+
     total_produtos = query.count()
 
-    # Total de páginas
     total_paginas = max(
         1,
         (total_produtos + POR_PAGINA - 1) // POR_PAGINA
     )
 
-    # Corrige página inválida
-    if pagina > total_paginas:
-        pagina = total_paginas
+    pagina = min(pagina, total_paginas)
 
-    # Pula os produtos das páginas anteriores
-    offset = (pagina - 1) * POR_PAGINA
+    # ========================================================
+    # PRODUTOS DA PÁGINA ATUAL
+    # ORDEM CRESCENTE POR ID
+    # ========================================================
 
     produtos = (
         query
-        .order_by(Produto.nome)
-        .offset(offset)
+        .order_by(Produto.id.asc())
+        .offset((pagina - 1) * POR_PAGINA)
         .limit(POR_PAGINA)
         .all()
     )
+
+    # ========================================================
+    # CATEGORIAS
+    # ========================================================
 
     categorias = (
         db.query(Categoria)
@@ -193,20 +215,94 @@ def produtos_form(
         .all()
     )
 
+    # ========================================================
+    # NÚMEROS DAS PÁGINAS
+    # ========================================================
+
+    inicio = max(1, pagina - 2)
+    fim = min(total_paginas, pagina + 2)
+
+    paginas = [
+        {
+            "numero": numero,
+            "url": str(
+                request.url.include_query_params(pagina=numero)
+            )
+        }
+        for numero in range(inicio, fim + 1)
+    ]
+
+    # ========================================================
+    # TEMPLATE
+    # ========================================================
+
     return templates.TemplateResponse(
         request,
         "produtos/form.html",
         {
             "request": request,
             "usuario": admin,
+
             "produtos": produtos,
             "categorias": categorias,
+
             "busca": busca,
             "categoria_id": categoria_id,
-            "pagina": pagina,
-            "total_paginas": total_paginas,
+
             "total_produtos": total_produtos,
+            "total_paginas": total_paginas,
+
+            "pagina": pagina,
+            "paginas": paginas,
+
+            "url_primeira_pagina": str(
+                request.url.include_query_params(pagina=1)
+            ),
+
+            "url_ultima_pagina": str(
+                request.url.include_query_params(pagina=total_paginas)
+            ),
+
+            "url_anterior": str(
+                request.url.include_query_params(
+                    pagina=max(1, pagina - 1)
+                )
+            ),
+
+            "url_proxima": str(
+                request.url.include_query_params(
+                    pagina=min(total_paginas, pagina + 1)
+                )
+            ),
         }
+    )
+
+
+# ============================================================
+# ATIVAR / DESATIVAR PRODUTO
+# PIZZARIA COLISEU
+# ============================================================
+
+@router.post("/{produto_id}/toggle-ativo")
+def toggle_ativo_produto(
+    produto_id: int,
+    db: Session = Depends(get_db),
+    admin=Depends(get_admin)
+):
+
+    produto = db.query(Produto).filter(
+        Produto.id == produto_id
+    ).first()
+
+    if produto:
+
+        produto.ativo = not produto.ativo
+
+        db.commit()
+
+    return RedirectResponse(
+        url="/produtos/form",
+        status_code=303
     )
 
 

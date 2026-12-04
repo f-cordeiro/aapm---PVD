@@ -105,6 +105,7 @@
             <div>Categoria</div>
             <div>Preço</div>
             <div>Estoque</div>
+            <div>Status</div>
             <div>Ações</div>
         </div>
 
@@ -167,7 +168,30 @@
 
             </div>
 
+            <!-- STATUS DO PRODUTO -->
+
+            <div>
+
+                {% if produto.ativo %}
+
+                <span class="status-produto ativo">
+                    <span></span>
+                    Ativo
+                </span>
+
+                {% else %}
+
+                <span class="status-produto inativo">
+                    <span></span>
+                    Inativo
+                </span>
+
+                {% endif %}
+
+            </div>
+
             <!-- AÇÕES DO PRODUTO -->
+
             <div class="acoes-produto">
 
                 <a href="/produtos/{{ produto.id }}/editar" class="btn-editar">
@@ -175,12 +199,26 @@
                     <span>Editar</span>
                 </a>
 
-                <form method="POST" action="/produtos/{{ produto.id }}/desativar"
-                    onsubmit="return confirmarExclusao('{{ produto.nome }}')">
+                <form method="POST" action="/produtos/{{ produto.id }}/toggle-ativo" class="form-toggle-produto"
+                    data-nome="{{ produto.nome }}"
+                    data-acao="{% if produto.ativo %}desativar{% else %}ativar{% endif %}">
+
+                    {% if produto.ativo %}
+
                     <button type="submit" class="btn-excluir">
-                        🗑
-                        <span>Excluir</span>
+                        <i class="fa-solid fa-box-archive"></i>
+                        <span>Desativar</span>
                     </button>
+
+                    {% else %}
+
+                    <button type="submit" class="btn-ativar-produto">
+                        <i class="fa-solid fa-rotate-left"></i>
+                        <span>Reativar</span>
+                    </button>
+
+                    {% endif %}
+
                 </form>
 
             </div>
@@ -206,40 +244,76 @@
 
     </section>
 
-    <!-- PAGINAÇÃO -->
+
+    <!-- =====================================================
+     PAGINAÇÃO DE PRODUTOS
+====================================================== -->
+
     {% if total_paginas > 1 %}
 
-    <nav class="paginacao">
+    <nav class="paginacao-produtos" aria-label="Paginação de produtos">
 
-        <!-- PÁGINA ANTERIOR -->
-        {% if pagina > 1 %}
-        <a href="/produtos/form?busca={{ busca }}&categoria_id={{ categoria_id }}&pagina={{ pagina - 1 }}"
-            class="pagina-seta">
-            ‹
-        </a>
-        {% endif %}
+        <div class="paginacao-info">
 
-        <!-- NÚMEROS DAS PÁGINAS -->
-        {% for numero in range(1, total_paginas + 1) %}
+            Mostrando
+            <strong>{{ produtos|length }}</strong>
+            de
+            <strong>{{ total_produtos }}</strong>
+            produtos
 
-        <a href="/produtos/form?busca={{ busca }}&categoria_id={{ categoria_id }}&pagina={{ numero }}"
-            class="pagina-numero {% if numero == pagina %}ativa{% endif %}">
-            {{ numero }}
-        </a>
+            <span>
+                · Página {{ pagina }} de {{ total_paginas }}
+            </span>
 
-        {% endfor %}
+        </div>
 
-        <!-- PRÓXIMA PÁGINA -->
-        {% if pagina < total_paginas %} <a
-            href="/produtos/form?busca={{ busca }}&categoria_id={{ categoria_id }}&pagina={{ pagina + 1 }}"
-            class="pagina-seta">
-            ›
-            </a>
+
+        <div class="paginacao-controles">
+
+            {% if pagina > 1 %}
+
+            <a href="{{ url_primeira_pagina }}" class="pagina-seta" aria-label="Primeira página"
+                title="Primeira página">«</a>
+
+            <a href="{{ url_anterior }}" class="pagina-seta" aria-label="Página anterior" title="Página anterior">‹</a>
+
+            {% else %}
+
+            <span class="pagina-seta desabilitada">«</span>
+            <span class="pagina-seta desabilitada">‹</span>
+
             {% endif %}
+
+
+            {% for item in paginas %}
+
+            <a href="{{ item.url }}" class="pagina-numero {% if item.numero == pagina %}ativa{% endif %}" {% if
+                item.numero==pagina %}aria-current="page" {% endif %}>
+                {{ item.numero }}
+            </a>
+
+            {% endfor %}
+
+
+            {% if pagina < total_paginas %} <a href="{{ url_proxima }}" class="pagina-seta" aria-label="Próxima página"
+                title="Próxima página">›</a>
+
+                <a href="{{ url_ultima_pagina }}" class="pagina-seta" aria-label="Última página"
+                    title="Última página">»</a>
+
+                {% else %}
+
+                <span class="pagina-seta desabilitada">›</span>
+                <span class="pagina-seta desabilitada">»</span>
+
+                {% endif %}
+
+        </div>
 
     </nav>
 
     {% endif %}
+
 
 </div>
 
@@ -352,69 +426,450 @@
 
 </div>
 
+
+<!-- =====================================================
+     MODAL DE CONFIRMAÇÃO DE DESATIVAÇÃO
+====================================================== -->
+
+<div class="modal-confirmacao-produto" id="modalConfirmacaoProduto" hidden>
+
+    <div class="modal-confirmacao-card" role="dialog" aria-modal="true" aria-labelledby="tituloConfirmacaoProduto"
+        aria-describedby="descricaoConfirmacaoProduto" tabindex="-1">
+
+        <button type="button" class="modal-confirmacao-fechar" id="fecharConfirmacaoProduto" aria-label="Fechar">
+            ×
+        </button>
+
+
+        <div class="modal-confirmacao-icone">
+            <i class="fa-solid fa-box-archive"></i>
+        </div>
+
+
+        <span class="modal-confirmacao-marca">
+            PIZZARIA COLISEU
+        </span>
+
+
+        <h2 id="tituloConfirmacaoProduto">
+            Desativar produto?
+        </h2>
+
+
+        <p id="descricaoConfirmacaoProduto">
+            Tem certeza de que deseja desativar este produto?
+        </p>
+
+
+        <div class="produto-selecionado">
+
+            <span>PRODUTO SELECIONADO</span>
+
+            <strong id="nomeProdutoConfirmacao">
+                Nome do produto
+            </strong>
+
+        </div>
+
+
+        <div class="modal-confirmacao-acoes">
+
+            <button type="button" class="btn-modal-cancelar" id="cancelarConfirmacaoProduto">
+                Voltar
+            </button>
+
+            <button type="button" class="btn-modal-confirmar" id="confirmarDesativacaoProduto">
+                Sim, desativar
+            </button>
+
+        </div>
+
+
+        <small class="modal-confirmacao-nota">
+            O cadastro será mantido no banco de dados,
+            mas o produto ficará inativo.
+        </small>
+
+    </div>
+
+</div>
+
+
 {% endblock %}
 
 
+
 {% block scripts %}
+
 <script>
-    /* ABRIR MODAL */
+
+    // =====================================================
+    // MODAL DE CADASTRO
+    // =====================================================
+
     function abrirCadastro() {
+
         const modal = document.getElementById("modalCadastro");
 
         if (modal) {
             modal.classList.add("ativo");
         }
+
     }
 
-    /* FECHAR MODAL */
+
     function fecharCadastro() {
+
         const modal = document.getElementById("modalCadastro");
 
         if (modal) {
             modal.classList.remove("ativo");
         }
+
     }
 
-    /* CONFIRMAR EXCLUSÃO */
-    function confirmarExclusao(nome) {
-        return confirm(
-            'Tem certeza que deseja excluir o produto "' +
-            nome +
-            '"?'
+
+    // =====================================================
+    // INICIALIZAÇÃO
+    // =====================================================
+
+    document.addEventListener("DOMContentLoaded", function () {
+
+
+        // =================================================
+        // PRÉ-VISUALIZAÇÃO DA IMAGEM
+        // =================================================
+
+        const inputImagem = document.getElementById("imagem");
+        const previewImagem = document.getElementById("previewImagem");
+
+        if (inputImagem && previewImagem) {
+
+            inputImagem.addEventListener("change", function () {
+
+                const arquivo = this.files[0];
+
+                if (!arquivo) return;
+
+                if (!arquivo.type.startsWith("image/")) {
+                    return;
+                }
+
+                const leitor = new FileReader();
+
+                leitor.onload = function (evento) {
+                    previewImagem.src = evento.target.result;
+                };
+
+                leitor.readAsDataURL(arquivo);
+
+            });
+
+        }
+
+
+        // =================================================
+        // FECHAR MODAL DE CADASTRO AO CLICAR FORA
+        // =================================================
+
+        const modalCadastro = document.getElementById("modalCadastro");
+
+        if (modalCadastro) {
+
+            modalCadastro.addEventListener("click", function (evento) {
+
+                if (evento.target === modalCadastro) {
+                    fecharCadastro();
+                }
+
+            });
+
+        }
+
+
+// =====================================================
+// CONFIRMAÇÃO DE ATIVAÇÃO / DESATIVAÇÃO
+// =====================================================
+
+const modalConfirmacao = document.getElementById(
+    "modalConfirmacaoProduto"
+);
+
+const nomeProduto = document.getElementById(
+    "nomeProdutoConfirmacao"
+);
+
+const tituloConfirmacao = document.getElementById(
+    "tituloConfirmacaoProduto"
+);
+
+const descricaoConfirmacao = document.getElementById(
+    "descricaoConfirmacaoProduto"
+);
+
+const iconeConfirmacao = document.querySelector(
+    ".modal-confirmacao-icone"
+);
+
+const botaoConfirmar = document.getElementById(
+    "confirmarDesativacaoProduto"
+);
+
+const botaoCancelar = document.getElementById(
+    "cancelarConfirmacaoProduto"
+);
+
+const botaoFechar = document.getElementById(
+    "fecharConfirmacaoProduto"
+);
+
+let formularioPendente = null;
+let elementoAnterior = null;
+
+if (modalConfirmacao) {
+
+    document.querySelectorAll(".form-toggle-produto").forEach(form => {
+
+        form.addEventListener("submit", function(event) {
+
+            event.preventDefault();
+
+            formularioPendente = form;
+            elementoAnterior = document.activeElement;
+
+            const nome = form.dataset.nome;
+            const acao = form.dataset.acao;
+
+            nomeProduto.textContent = nome;
+
+            if (acao === "desativar") {
+
+                tituloConfirmacao.textContent = "Desativar produto?";
+
+                descricaoConfirmacao.textContent =
+                    "Deseja realmente desativar este produto?";
+
+                botaoConfirmar.textContent = "Sim, desativar";
+
+                botaoConfirmar.className =
+                    "btn-modal-confirmar";
+
+                iconeConfirmacao.innerHTML =
+                    '<i class="fa-solid fa-box-archive"></i>';
+
+            } else {
+
+                tituloConfirmacao.textContent = "Reativar produto?";
+
+                descricaoConfirmacao.textContent =
+                    "Deseja disponibilizar novamente este produto?";
+
+                botaoConfirmar.textContent = "Sim, reativar";
+
+                botaoConfirmar.className =
+                    "btn-modal-confirmar ativar";
+
+                iconeConfirmacao.innerHTML =
+                    '<i class="fa-solid fa-rotate-left"></i>';
+
+            }
+
+            modalConfirmacao.hidden = false;
+
+            document.body.classList.add(
+                "modal-confirmacao-aberto"
+            );
+
+            botaoConfirmar.disabled = false;
+            botaoConfirmar.focus();
+
+        });
+
+    });
+
+
+    function fecharConfirmacao() {
+
+        modalConfirmacao.hidden = true;
+
+        document.body.classList.remove(
+            "modal-confirmacao-aberto"
         );
+
+        formularioPendente = null;
+
+        if (elementoAnterior) {
+            elementoAnterior.focus();
+        }
+
     }
 
-    /* PRÉ-VISUALIZAÇÃO DA IMAGEM */
-    const inputImagem = document.getElementById("imagem");
-    const previewImagem = document.getElementById("previewImagem");
 
-    if (inputImagem && previewImagem) {
-        inputImagem.addEventListener("change", function () {
-            const arquivo = this.files[0];
+    botaoCancelar.addEventListener(
+        "click",
+        fecharConfirmacao
+    );
 
-            if (!arquivo) {
-                return;
+    botaoFechar.addEventListener(
+        "click",
+        fecharConfirmacao
+    );
+
+    modalConfirmacao.addEventListener("click", event => {
+
+        if (event.target === modalConfirmacao) {
+            fecharConfirmacao();
+        }
+
+    });
+
+
+    document.addEventListener("keydown", event => {
+
+        if (
+            event.key === "Escape" &&
+            !modalConfirmacao.hidden
+        ) {
+            fecharConfirmacao();
+        }
+
+    });
+
+
+    botaoConfirmar.addEventListener("click", function() {
+
+        if (!formularioPendente) return;
+
+        const form = formularioPendente;
+
+        botaoConfirmar.disabled = true;
+
+        botaoConfirmar.textContent = "Processando...";
+
+        form.submit();
+
+    });
+
+}
+
+        // =================================================
+        // ABRIR CONFIRMAÇÃO
+        // =================================================
+
+        document.querySelectorAll(".form-desativar-produto").forEach(
+            function (formulario) {
+
+                formulario.addEventListener("submit", function (evento) {
+
+                    evento.preventDefault();
+
+                    formularioPendente = formulario;
+                    elementoAnterior = document.activeElement;
+
+                    nomeProduto.textContent =
+                        formulario.dataset.nome || "Produto selecionado";
+
+                    modalConfirmacao.hidden = false;
+
+                    document.body.classList.add(
+                        "modal-confirmacao-aberto"
+                    );
+
+                    botaoConfirmar.disabled = false;
+                    botaoConfirmar.textContent = "Sim, desativar";
+
+                    botaoConfirmar.focus();
+
+                });
+
+            }
+        );
+
+
+        // =================================================
+        // FECHAR CONFIRMAÇÃO
+        // =================================================
+
+        function fecharConfirmacao() {
+
+            modalConfirmacao.hidden = true;
+
+            document.body.classList.remove(
+                "modal-confirmacao-aberto"
+            );
+
+            formularioPendente = null;
+
+            if (elementoAnterior) {
+                elementoAnterior.focus();
             }
 
-            const leitor = new FileReader();
+        }
 
-            leitor.onload = function (evento) {
-                previewImagem.src = evento.target.result;
-            };
 
-            leitor.readAsDataURL(arquivo);
-        });
-    }
+        botaoCancelar.addEventListener(
+            "click",
+            fecharConfirmacao
+        );
 
-    /* FECHAR MODAL AO CLICAR FORA */
-    const modal = document.getElementById("modalCadastro");
+        botaoFechar.addEventListener(
+            "click",
+            fecharConfirmacao
+        );
 
-    if (modal) {
-        modal.addEventListener("click", function (evento) {
-            if (evento.target === modal) {
-                fecharCadastro();
+
+        // =================================================
+        // CLICAR FORA DO MODAL
+        // =================================================
+
+        modalConfirmacao.addEventListener("click", function (evento) {
+
+            if (evento.target === modalConfirmacao) {
+                fecharConfirmacao();
             }
+
         });
-    }
+
+
+        // =================================================
+        // FECHAR COM ESC
+        // =================================================
+
+        document.addEventListener("keydown", function (evento) {
+
+            if (
+                evento.key === "Escape" &&
+                !modalConfirmacao.hidden
+            ) {
+                fecharConfirmacao();
+            }
+
+        });
+
+
+        // =================================================
+        // CONFIRMAR DESATIVAÇÃO
+        // =================================================
+
+        botaoConfirmar.addEventListener("click", function () {
+
+            if (!formularioPendente) return;
+
+            const formulario = formularioPendente;
+
+            botaoConfirmar.disabled = true;
+
+            botaoConfirmar.textContent = "Desativando...";
+
+            // Envia diretamente para a rota original.
+            // Não dispara novamente o evento submit do formulário.
+
+            formulario.submit();
+
+        });
+
+    });
+
 </script>
+
 {% endblock %}

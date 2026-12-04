@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="pt-BR">
 
@@ -6,171 +5,735 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <title>Comprovante #{{ venda.id }} — AAPM SENAI</title>
+    <meta name="theme-color" content="#A9321A">
+
+    <title>Comprovante #{{ venda.id }} — Pizzaria Coliseu</title>
 
     <style>
+        :root {
+            --vermelho: #A9321A;
+            --vermelho-escuro: #842714;
+            --verde: #2D663A;
+            --verde-escuro: #153D27;
+            --bege: #D1B898;
+            --creme: #FFFDF7;
+            --fundo: #E7EAE5;
+            --texto: #26352A;
+            --cinza: #858B83;
+            --borda: #E9E5DC;
+            --sucesso: #337B49;
+        }
+
         * {
             box-sizing: border-box;
+            margin: 0;
+            padding: 0;
         }
 
         body {
-            font-family: "Courier New", monospace;
-            max-width: 400px;
-            margin: 40px auto;
-            padding: 0 10px;
-            background: #f8fafc;
-            color: #1e293b;
+            min-height: 100vh;
+            background: #D1B898;
+            color: var(--texto);
+            font-family: Inter, "Segoe UI", Arial, sans-serif;
+            -webkit-font-smoothing: antialiased;
         }
 
-        .cupom {
-            background: #fff;
-            border: 1px solid #e2e8f0;
-            border-radius: 12px;
-            padding: 28px;
+        button,
+        a {
+            font: inherit;
         }
 
-        .titulo {
+        .pagina {
+            width: min(100% - 36px, 980px);
+            margin: 0 auto;
+            padding: 45px 0;
+        }
+
+        /* CABEÇALHO */
+
+        .topo {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 20px;
+            margin-bottom: 28px;
+        }
+
+        .topo-info {
+            display: flex;
+            flex-direction: column;
+            gap: 7px;
+        }
+
+        .topo-label {
+            color: var(--verde);
+            font-size: 10px;
+            font-weight: 900;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+        }
+
+        .topo h1 {
+            color: var(--verde-escuro);
+            font-size: clamp(26px, 4vw, 34px);
+            font-weight: 900;
+            letter-spacing: -1px;
+        }
+
+        .topo p {
+            color: #777D75;
+            font-size: 13px;
+        }
+
+        .status {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            padding: 11px 15px;
+            border: 1px solid #C8DEC9;
+            border-radius: 30px;
+            background: #EFF7ED;
+            color: var(--verde);
+            font-size: 11px;
+            font-weight: 800;
+            white-space: nowrap;
+        }
+
+        .status i {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--sucesso);
+        }
+
+        /* LAYOUT */
+
+        .layout {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) 270px;
+            align-items: start;
+            gap: 24px;
+        }
+
+        /* RECIBO */
+
+        .recibo {
+            overflow: hidden;
+            border: 1px solid #E2DCCF;
+            border-radius: 18px;
+            background: var(--creme);
+            box-shadow: 0 15px 40px rgba(52, 47, 34, 0.08);
+        }
+
+        .recibo-faixa {
+            height: 8px;
+            background: linear-gradient(90deg,
+                    var(--vermelho) 0%,
+                    var(--vermelho) 50%,
+                    var(--verde) 50%,
+                    var(--verde) 100%);
+        }
+
+        .recibo-conteudo {
+            padding: 32px;
+        }
+
+        /* MARCA */
+
+        .marca {
             text-align: center;
-            font-weight: 700;
-            font-size: 18px;
-            margin-bottom: 4px;
+            padding-bottom: 24px;
         }
 
-        .subtitulo {
-            text-align: center;
-            color: #64748b;
-            font-size: 12px;
-            margin-bottom: 20px;
+        .marca-icone {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 58px;
+            height: 58px;
+            margin: 0 auto 13px;
+            border: 2px solid #E9D9C4;
+            border-radius: 50%;
+            background: #F8EFE2;
+            font-size: 30px;
         }
 
-        .linha-sep {
-            border: none;
-            border-top: 1px dashed #e2e8f0;
-            margin: 14px 0;
+        .marca-nome {
+            color: var(--vermelho);
+            font-family: Georgia, "Times New Roman", serif;
+            font-size: 28px;
+            font-weight: 900;
+            letter-spacing: 1px;
+        }
+
+        .marca-subtitulo {
+            margin-top: 5px;
+            color: var(--verde);
+            font-size: 9px;
+            font-weight: 900;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+        }
+
+        .marca-descricao {
+            margin-top: 12px;
+            color: var(--cinza);
+            font-size: 11px;
+        }
+
+        .numero-venda {
+            display: inline-block;
+            margin-top: 17px;
+            padding: 8px 15px;
+            border: 1px solid #EADCC7;
+            border-radius: 6px;
+            background: #FBF4E9;
+            color: var(--vermelho);
+            font-size: 11px;
+            font-weight: 900;
+            letter-spacing: 1px;
+        }
+
+        .data-venda {
+            margin-top: 10px;
+            color: var(--cinza);
+            font-size: 11px;
+        }
+
+        /* DIVISORES */
+
+        .divisor {
+            border: 0;
+            border-top: 1px dashed #DCD5C8;
+            margin: 21px 0;
+        }
+
+        .secao {
+            margin-bottom: 21px;
+        }
+
+        .secao:last-child {
+            margin-bottom: 0;
         }
 
         .secao-titulo {
-            font-size: 12px;
-            font-weight: 700;
-            text-transform: uppercase;
-            margin: 14px 0 10px;
-            color: #475569;
-        }
-
-        .item-linha,
-        .total-linha,
-        .pagamento-linha {
-            display: flex;
-            justify-content: space-between;
-            align-items: flex-start;
-            gap: 10px;
-            font-size: 13px;
-            margin-bottom: 8px;
-        }
-
-        .item-linha span:first-child,
-        .total-linha span:first-child,
-        .pagamento-linha span:first-child {
-            overflow-wrap: anywhere;
-        }
-
-        .item-linha span:last-child,
-        .total-linha span:last-child,
-        .pagamento-linha span:last-child {
-            text-align: right;
-            flex-shrink: 0;
-        }
-
-        .item-desc {
-            color: #64748b;
+            margin-bottom: 14px;
+            color: var(--verde-escuro);
             font-size: 11px;
-            margin-bottom: 10px;
+            font-weight: 900;
+            letter-spacing: 1px;
+            text-transform: uppercase;
         }
 
-        .total-linha {
-            color: #64748b;
+        /* CLIENTE */
+
+        .cliente-card {
+            padding: 14px;
+            border: 1px solid var(--borda);
+            border-radius: 10px;
+            background: #FBFAF6;
         }
 
-        .total-final {
+        .cliente-linha {
             display: flex;
             justify-content: space-between;
             align-items: center;
-            gap: 10px;
-            font-size: 18px;
+            gap: 12px;
+        }
+
+        .cliente-label {
+            color: var(--cinza);
+            font-size: 11px;
+        }
+
+        .cliente-nome {
+            color: var(--texto);
+            font-size: 12px;
             font-weight: 800;
-            margin-top: 12px;
-        }
-
-        .total-final span:last-child {
             text-align: right;
+            overflow-wrap: anywhere;
         }
 
-        .desc-linha {
-            color: #16a34a;
+        .associado {
+            display: inline-block;
+            margin-top: 10px;
+            padding: 5px 8px;
+            border-radius: 5px;
+            background: #E9F2E8;
+            color: var(--verde);
+            font-size: 9px;
+            font-weight: 900;
+            letter-spacing: .5px;
+            text-transform: uppercase;
         }
+
+        /* PRODUTOS */
+
+        .produto {
+            padding: 12px 0;
+            border-bottom: 1px solid #F0EDE5;
+        }
+
+        .produto:last-child {
+            padding-bottom: 0;
+            border-bottom: 0;
+        }
+
+        .produto-linha {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 14px;
+        }
+
+        .produto-nome {
+            color: var(--texto);
+            font-size: 13px;
+            font-weight: 800;
+            overflow-wrap: anywhere;
+        }
+
+        .produto-valor {
+            color: var(--verde-escuro);
+            font-size: 13px;
+            font-weight: 900;
+            white-space: nowrap;
+        }
+
+        .produto-detalhe {
+            margin-top: 6px;
+            color: var(--cinza);
+            font-size: 11px;
+        }
+
+        .sem-itens {
+            padding: 15px;
+            border-radius: 8px;
+            background: #F8F6F0;
+            color: var(--cinza);
+            font-size: 12px;
+            text-align: center;
+        }
+
+        /* FINANCEIRO */
+
+        .financeiro {
+            padding: 18px;
+            border: 1px solid var(--borda);
+            border-radius: 11px;
+            background: #FBFAF6;
+        }
+
+        .valor-linha {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 13px;
+            color: #777D75;
+            font-size: 12px;
+        }
+
+        .valor-linha strong {
+            color: var(--texto);
+            font-size: 12px;
+            white-space: nowrap;
+        }
+
+        .desconto,
+        .desconto strong {
+            color: var(--sucesso);
+        }
+
+        .total {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            margin-top: 17px;
+            padding-top: 17px;
+            border-top: 1px dashed #D8D1C4;
+        }
+
+        .total-label {
+            color: var(--verde-escuro);
+            font-size: 13px;
+            font-weight: 900;
+        }
+
+        .total-valor {
+            color: var(--verde);
+            font-size: clamp(21px, 3vw, 26px);
+            font-weight: 900;
+            letter-spacing: -1px;
+            white-space: nowrap;
+        }
+
+        /* PAGAMENTO */
+
+        .pagamento-linha {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 0;
+            border-bottom: 1px solid #F0EDE5;
+        }
+
+        .pagamento-linha:last-child {
+            border-bottom: 0;
+        }
+
+        .pagamento-forma {
+            color: #777D75;
+            font-size: 12px;
+            font-weight: 600;
+            text-transform: capitalize;
+        }
+
+        .pagamento-valor {
+            color: var(--texto);
+            font-size: 12px;
+            font-weight: 900;
+            white-space: nowrap;
+        }
+
+        /* OBSERVAÇÃO */
 
         .observacao {
+            padding: 13px;
+            border-left: 3px solid var(--vermelho);
+            border-radius: 0 8px 8px 0;
+            background: #F9F3EB;
+            color: #72776F;
             font-size: 12px;
-            color: #64748b;
+            line-height: 1.6;
             overflow-wrap: anywhere;
             white-space: pre-wrap;
         }
 
-        .mensagem-final {
+        /* RODAPÉ */
+
+        .rodape {
+            margin-top: 27px;
+            padding-top: 23px;
+            border-top: 1px dashed #DCD5C8;
             text-align: center;
-            color: #64748b;
+        }
+
+        .rodape-frase {
+            color: var(--vermelho);
+            font-family: Georgia, "Times New Roman", serif;
+            font-size: 17px;
+            font-weight: 900;
+        }
+
+        .rodape-texto {
+            margin-top: 7px;
+            color: var(--cinza);
             font-size: 11px;
-            margin-top: 20px;
         }
 
-        .btn {
-            display: block;
-            text-align: center;
-            margin-top: 20px;
-            padding: 12px;
-            border-radius: 8px;
-            font-weight: 700;
-            font-family: Arial, sans-serif;
-            font-size: 14px;
-            text-decoration: none;
-            border: none;
+        .rodape-marca {
+            margin-top: 17px;
+            color: #AAA69D;
+            font-size: 9px;
+            font-weight: 800;
+            letter-spacing: 1.5px;
+        }
+
+        /* PAINEL DE AÇÕES */
+
+        .acoes {
+            position: sticky;
+            top: 24px;
+            padding: 22px;
+            border: 1px solid #E2DCCF;
+            border-radius: 15px;
+            background: var(--creme);
+            box-shadow: 0 10px 30px rgba(52, 47, 34, 0.05);
+        }
+
+        .acoes h3 {
+            color: var(--verde-escuro);
+            font-size: 15px;
+            font-weight: 900;
+        }
+
+        .acoes-descricao {
+            margin-top: 8px;
+            margin-bottom: 18px;
+            color: var(--cinza);
+            font-size: 12px;
+            line-height: 1.5;
+        }
+
+        .botao {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 9px;
             width: 100%;
+            min-height: 46px;
+            margin-top: 10px;
+            padding: 12px 14px;
+            border: 1px solid transparent;
+            border-radius: 8px;
             cursor: pointer;
+            font-size: 12px;
+            font-weight: 800;
+            text-decoration: none;
+            transition: .2s ease;
         }
 
-        .btn-nova {
-            background: #1e293b;
-            color: #fff;
+        .botao:hover {
+            transform: translateY(-2px);
         }
 
-        .btn-hist {
-            background: #f1f5f9;
-            color: #1e293b;
-            margin-top: 8px;
+        .botao-imprimir {
+            background: var(--vermelho);
+            color: white;
         }
 
-        .btn-imprimir {
-            background: #e2e8f0;
-            color: #1e293b;
-            margin-top: 8px;
+        .botao-imprimir:hover {
+            background: var(--vermelho-escuro);
         }
+
+        .botao-nova {
+            background: var(--verde);
+            color: white;
+        }
+
+        .botao-nova:hover {
+            background: var(--verde-escuro);
+        }
+
+        .botao-historico {
+            border-color: var(--borda);
+            background: white;
+            color: var(--texto);
+        }
+
+        .botao-historico:hover {
+            background: #F6F4ED;
+        }
+
+        .dica {
+            margin-top: 18px;
+            padding-top: 15px;
+            border-top: 1px solid var(--borda);
+            color: var(--cinza);
+            font-size: 11px;
+            line-height: 1.5;
+        }
+
+        /* RESPONSIVIDADE */
+
+        @media (max-width: 760px) {
+            .pagina {
+                width: min(100% - 26px, 540px);
+                padding: 28px 0;
+            }
+
+            .layout {
+                grid-template-columns: 1fr;
+            }
+
+            .topo {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+
+            .acoes {
+                position: static;
+            }
+
+            .recibo-conteudo {
+                padding: 24px 19px;
+            }
+        }
+
+        @media (max-width: 380px) {
+            .pagina {
+                width: calc(100% - 18px);
+            }
+
+            .recibo-conteudo {
+                padding: 22px 14px;
+            }
+
+            .financeiro {
+                padding: 14px;
+            }
+        }
+
+        /* IMPRESSÃO */
 
         @media print {
+
+            @page {
+                size: 80mm auto;
+                margin: 4mm;
+            }
+
+            html,
             body {
-                max-width: none;
+                width: 72mm;
+                min-height: auto;
                 margin: 0;
                 padding: 0;
                 background: #fff;
+                color: #000;
             }
 
-            .cupom {
-                border: none;
+            body {
+                font-family: "Courier New", monospace;
+                font-size: 10px;
+            }
+
+            .pagina {
+                width: 100%;
+                max-width: none;
+                margin: 0;
+                padding: 0;
+            }
+
+            .topo,
+            .acoes {
+                display: none !important;
+            }
+
+            .layout {
+                display: block;
+            }
+
+            .recibo {
+                width: 100%;
+                overflow: visible;
+                border: 0;
                 border-radius: 0;
-                padding: 10px;
+                box-shadow: none;
+                background: #fff;
             }
 
-            .btn {
+            .recibo-faixa {
                 display: none;
+            }
+
+            .recibo-conteudo {
+                padding: 0;
+            }
+
+            .marca {
+                padding-bottom: 12px;
+            }
+
+            .marca-icone {
+                display: none;
+            }
+
+            .marca-nome,
+            .rodape-frase {
+                color: #000;
+            }
+
+            .marca-nome {
+                font-size: 20px;
+            }
+
+            .marca-subtitulo,
+            .marca-descricao,
+            .data-venda,
+            .rodape-texto,
+            .rodape-marca {
+                color: #222;
+            }
+
+            .numero-venda {
+                border: 1px solid #888;
+                background: #fff;
+                color: #000;
+            }
+
+            .divisor {
+                margin: 10px 0;
+                border-color: #888;
+            }
+
+            .secao {
+                margin-bottom: 12px;
+            }
+
+            .cliente-card,
+            .financeiro,
+            .observacao {
+                border: 1px solid #aaa;
+                border-radius: 0;
+                background: #fff;
+                padding: 8px;
+            }
+
+            .secao-titulo,
+            .cliente-nome,
+            .produto-nome,
+            .produto-valor,
+            .pagamento-valor,
+            .total-label,
+            .total-valor {
+                color: #000;
+            }
+
+            .cliente-associado {
+                border: 1px solid #999;
+                background: #fff;
+                color: #000;
+            }
+
+            .produto,
+            .pagamento-linha {
+                padding: 7px 0;
+                border-color: #aaa;
+            }
+
+            .produto-nome,
+            .produto-valor,
+            .pagamento-forma,
+            .pagamento-valor {
+                font-size: 10px;
+            }
+
+            .produto-detalhe,
+            .cliente-label,
+            .valor-linha {
+                color: #333;
+            }
+
+            .valor-linha {
+                font-size: 10px;
+                margin-bottom: 7px;
+            }
+
+            .valor-linha strong {
+                color: #000;
+            }
+
+            .total-valor {
+                font-size: 16px;
+            }
+
+            .total {
+                border-color: #777;
+            }
+
+            .rodape {
+                margin-top: 15px;
+                padding-top: 12px;
+                border-color: #777;
+            }
+
+            * {
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
             }
         }
     </style>
@@ -178,135 +741,314 @@
 
 <body>
 
-    <div class="cupom">
+    <main class="pagina">
 
-        <div class="titulo">AAPM SENAI</div>
+        <!-- CABEÇALHO -->
 
-        <div class="subtitulo">
-            Comprovante de venda #{{ venda.id }}<br>
+        <header class="topo">
 
-            {% if venda.criado_em %}
-                {{ venda.criado_em.strftime('%d/%m/%Y %H:%M') }}
-            {% endif %}
-        </div>
-
-        <hr class="linha-sep">
-
-        <!-- CLIENTE -->
-        {% if venda.cliente %}
-            <div class="item-linha">
-                <span>Cliente</span>
-                <span>{{ venda.cliente.nome }}</span>
+            <div class="topo-info">
+                <span class="topo-label">Pizzaria Coliseu</span>
+                <h1>Venda concluída!</h1>
+                <p>Confira os detalhes do seu pedido.</p>
             </div>
 
-            {% if venda.cliente.is_associado %}
-                <div class="item-linha desc-linha">
-                    <span>Associado</span>
-                    <span>Desconto de associado</span>
+            <div class="status">
+                <i></i>
+                Pagamento registrado
+            </div>
+
+        </header>
+
+
+        <div class="layout">
+
+            <!-- COMPROVANTE -->
+
+            <section class="recibo">
+
+                <div class="recibo-faixa"></div>
+
+                <div class="recibo-conteudo">
+
+                    <!-- MARCA -->
+
+                    <header class="marca">
+
+                        <div class="marca-icone">🍕</div>
+
+                        <h2 class="marca-nome">
+                            COLISEU
+                        </h2>
+
+                        <p class="marca-subtitulo">
+                            Pizzaria
+                        </p>
+
+                        <p class="marca-descricao">
+                            Comprovante de venda
+                        </p>
+
+                        <div class="numero-venda">
+                            PEDIDO #{{ venda.id }}
+                        </div>
+
+                        {% if venda.criado_em %}
+                        <div class="data-venda">
+                            {{ venda.criado_em.strftime('%d/%m/%Y às %H:%M') }}
+                        </div>
+                        {% endif %}
+
+                    </header>
+
+
+                    <hr class="divisor">
+
+
+                    <!-- CLIENTE -->
+
+                    <section class="secao">
+
+                        <h3 class="secao-titulo">Cliente</h3>
+
+                        <div class="cliente-card">
+
+                            {% if venda.cliente %}
+
+                            <div class="cliente-linha">
+                                <span class="cliente-label">Nome</span>
+
+                                <span class="cliente-nome">
+                                    {{ venda.cliente.nome }}
+                                </span>
+                            </div>
+
+                            {% if venda.cliente.is_associado %}
+                            <span class="associado">
+                                ✓ Cliente associado
+                            </span>
+                            {% endif %}
+
+                            {% else %}
+
+                            <div class="cliente-linha">
+                                <span class="cliente-label">Identificação</span>
+
+                                <span class="cliente-nome">
+                                    Cliente de balcão
+                                </span>
+                            </div>
+
+                            {% endif %}
+
+                        </div>
+
+                    </section>
+
+
+                    <hr class="divisor">
+
+
+                    <!-- PRODUTOS -->
+
+                    <section class="secao">
+
+                        <h3 class="secao-titulo">Seu pedido</h3>
+
+                        {% for item in venda.itens %}
+
+                        <div class="produto">
+
+                            <div class="produto-linha">
+
+                                <span class="produto-nome">
+                                    {{ item.produto_nome }}
+                                </span>
+
+                                <span class="produto-valor">
+                                    R$ {{ "%.2f"|format(item.subtotal) }}
+                                </span>
+
+                            </div>
+
+                            <div class="produto-detalhe">
+                                {{ item.quantidade }} ×
+                                R$ {{ "%.2f"|format(item.preco_unitario) }}
+                            </div>
+
+                        </div>
+
+                        {% else %}
+
+                        <div class="sem-itens">
+                            Nenhum produto encontrado nesta venda.
+                        </div>
+
+                        {% endfor %}
+
+                    </section>
+
+
+                    <hr class="divisor">
+
+
+                    <!-- RESUMO -->
+
+                    <section class="secao">
+
+                        <h3 class="secao-titulo">Resumo do pedido</h3>
+
+                        <div class="financeiro">
+
+                            <div class="valor-linha">
+                                <span>Subtotal</span>
+
+                                <strong>
+                                    R$ {{ "%.2f"|format(venda.total_bruto) }}
+                                </strong>
+                            </div>
+
+                            <div class="valor-linha desconto">
+                                <span>
+                                    Desconto
+                                    ({{ "%.2f"|format(venda.desconto_percentual) }}%)
+                                </span>
+
+                                <strong>
+                                    − R$ {{ "%.2f"|format(venda.desconto_valor) }}
+                                </strong>
+                            </div>
+
+                            <div class="total">
+                                <span class="total-label">TOTAL</span>
+
+                                <span class="total-valor">
+                                    R$ {{ "%.2f"|format(venda.total_liquido) }}
+                                </span>
+                            </div>
+
+                        </div>
+
+                    </section>
+
+
+                    <hr class="divisor">
+
+
+                    <!-- PAGAMENTO -->
+
+                    <section class="secao">
+
+                        <h3 class="secao-titulo">Forma de pagamento</h3>
+
+                        <div class="pagamento-linha">
+
+                            <span class="pagamento-forma">
+                                {{ (venda.forma_pagamento_1 or "Não informado")|title }}
+                            </span>
+
+                            <strong class="pagamento-valor">
+                                R$ {{ "%.2f"|format(venda.valor_pagamento_1 or 0) }}
+                            </strong>
+
+                        </div>
+
+                        {% if venda.forma_pagamento_2 %}
+
+                        <div class="pagamento-linha">
+
+                            <span class="pagamento-forma">
+                                {{ venda.forma_pagamento_2|title }}
+                            </span>
+
+                            <strong class="pagamento-valor">
+                                R$ {{ "%.2f"|format(venda.valor_pagamento_2 or 0) }}
+                            </strong>
+
+                        </div>
+
+                        {% endif %}
+
+                    </section>
+
+
+                    <!-- OBSERVAÇÃO -->
+
+                    {% if venda.observacao %}
+
+                    <hr class="divisor">
+
+                    <section class="secao">
+
+                        <h3 class="secao-titulo">Observação</h3>
+
+                        <div class="observacao">
+                            {{ venda.observacao }}
+                        </div>
+
+                    </section>
+
+                    {% endif %}
+
+
+                    <!-- RODAPÉ -->
+
+                    <footer class="rodape">
+
+                        <p class="rodape-frase">
+                            Grazie mille!
+                        </p>
+
+                        <p class="rodape-texto">
+                            Obrigado por escolher a Pizzaria Coliseu.
+                            Volte sempre!
+                        </p>
+
+                        <p class="rodape-marca">
+                            PIZZARIA COLISEU · COMPROVANTE DE VENDA
+                        </p>
+
+                    </footer>
+
                 </div>
-            {% endif %}
-        {% else %}
-            <div class="item-linha">
-                <span>Cliente</span>
-                <span>Venda de balcão</span>
-            </div>
-        {% endif %}
 
-        <hr class="linha-sep">
+            </section>
 
-        <!-- ITENS -->
-        <div class="secao-titulo">Produtos</div>
 
-        {% for item in venda.itens %}
-            <div class="item-linha">
-                <span>{{ item.produto_nome }}</span>
-                <span>R$ {{ "%.2f"|format(item.subtotal) }}</span>
-            </div>
+            <!-- AÇÕES -->
 
-            <div class="item-desc">
-                {{ item.quantidade }} ×
-                R$ {{ "%.2f"|format(item.preco_unitario) }}
-            </div>
-        {% else %}
-            <div class="item-desc">
-                Nenhum item encontrado nesta venda.
-            </div>
-        {% endfor %}
+            <aside class="acoes">
 
-        <hr class="linha-sep">
+                <h3>Pedido finalizado!</h3>
 
-        <!-- RESUMO FINANCEIRO -->
-        <div class="secao-titulo">Resumo financeiro</div>
+                <p class="acoes-descricao">
+                    Seu comprovante está pronto.
+                    Escolha o que deseja fazer agora.
+                </p>
 
-        <div class="total-linha">
-            <span>Subtotal</span>
-            <span>R$ {{ "%.2f"|format(venda.total_bruto) }}</span>
+                <button type="button" class="botao botao-imprimir" onclick="window.print()">
+                    ▤ &nbsp; Imprimir comprovante
+                </button>
+
+                <a href="/pdv/" class="botao botao-nova">
+                    ＋ &nbsp; Nova venda
+                </a>
+
+                <a href="/pdv/historico" class="botao botao-historico">
+                    ◷ &nbsp; Histórico de vendas
+                </a>
+
+                <div class="dica">
+                    Para salvar uma cópia digital, escolha
+                    "Salvar como PDF" na janela de impressão.
+                </div>
+
+            </aside>
+
         </div>
 
-        <div class="total-linha desc-linha">
-            <span>
-                Desconto ({{ "%.2f"|format(venda.desconto_percentual) }}%)
-            </span>
-            <span>
-                − R$ {{ "%.2f"|format(venda.desconto_valor) }}
-            </span>
-        </div>
-
-        <div class="total-final">
-            <span>TOTAL</span>
-            <span>R$ {{ "%.2f"|format(venda.total_liquido) }}</span>
-        </div>
-
-        <hr class="linha-sep">
-
-        <!-- PAGAMENTOS -->
-        <div class="secao-titulo">Formas de pagamento</div>
-
-        <div class="pagamento-linha">
-            <span>{{ (venda.forma_pagamento_1 or "Não informado")|title }}</span>
-            <span>
-                R$ {{ "%.2f"|format(venda.valor_pagamento_1 or 0) }}
-            </span>
-        </div>
-
-        {% if venda.forma_pagamento_2 %}
-            <div class="pagamento-linha">
-                <span>{{ venda.forma_pagamento_2|title }}</span>
-                <span>
-                    R$ {{ "%.2f"|format(venda.valor_pagamento_2 or 0) }}
-                </span>
-            </div>
-        {% endif %}
-
-        {% if venda.observacao %}
-            <hr class="linha-sep">
-
-            <div class="secao-titulo">Observação</div>
-            <div class="observacao">{{ venda.observacao }}</div>
-        {% endif %}
-
-        <hr class="linha-sep">
-
-        <div class="mensagem-final">
-            Obrigado pela compra!<br>
-            AAPM SENAI
-        </div>
-
-    </div>
-
-    <a href="/pdv/" class="btn btn-nova">+ Nova venda</a>
-
-    <a href="/pdv/historico" class="btn btn-hist">
-        Ver histórico
-    </a>
-
-    <button
-        type="button"
-        class="btn btn-imprimir"
-        onclick="window.print()"
-    >
-        Imprimir comprovante
-    </button>
+    </main>
 
 </body>
+
 </html>

@@ -1,8 +1,13 @@
-# controllers/cliente_controller.py
+
 # ============================================================
 # CRUD DE CLIENTES / ASSOCIADOS
+# PIZZARIA COLISEU
+#
 # Somente administradores podem realizar alterações.
 # ============================================================
+
+import re
+from sqlalchemy import case
 
 from fastapi import APIRouter, Depends, Request, Form
 from fastapi.responses import HTMLResponse, RedirectResponse
@@ -25,24 +30,73 @@ templates = Jinja2Templates(
 
 
 # ============================================================
+# FORMATAÇÃO DE TELEFONE
+# Padrão brasileiro:
+# Celular: (11) 99999-9999
+# Fixo:    (11) 3333-4444
+# ============================================================
+
+def formatar_telefone(telefone: str | None) -> str | None:
+
+    # Remove espaços, parênteses, traços e outros caracteres
+    numeros = re.sub(r"\D", "", telefone or "")
+
+    # Campo vazio
+    if not numeros:
+        return None
+
+    # Limita a 11 dígitos (DDD + número)
+    numeros = numeros[:11]
+
+    # Telefone fixo: 10 dígitos
+    if len(numeros) == 10:
+
+        return (
+            f"({numeros[:2]}) "
+            f"{numeros[2:6]}-{numeros[6:]}"
+        )
+
+    # Telefone celular: 11 dígitos
+    if len(numeros) == 11:
+
+        return (
+            f"({numeros[:2]}) "
+            f"{numeros[2:7]}-{numeros[7:]}"
+        )
+
+    # Retorna os dígitos caso o número esteja incompleto
+    return numeros
+
+
+# ============================================================
 # LISTAR CLIENTES
 # ============================================================
+
 
 @router.get("/", response_class=HTMLResponse)
 def listar_clientes(
     request: Request,
     busca: str = "",
     apenas_associados: bool = False,
+    pagina: int = 1,
     db: Session = Depends(get_db),
     admin=Depends(get_admin)
 ):
 
+    # --------------------------------------------------------
+    # CONFIGURAÇÃO DA PAGINAÇÃO
+    # --------------------------------------------------------
+
+    POR_PAGINA = 5
+    pagina = max(1, pagina)
+
+    # --------------------------------------------------------
+    # CONSULTA PRINCIPAL
+    # --------------------------------------------------------
+
     query = db.query(Cliente)
 
-    # --------------------------------------------------------
-    # BUSCA POR NOME OU MATRÍCULA
-    # --------------------------------------------------------
-
+    # Busca por nome ou matrícula
     if busca.strip():
 
         termo = busca.strip()
@@ -52,10 +106,7 @@ def listar_clientes(
             Cliente.matricula.ilike(f"%{termo}%")
         )
 
-    # --------------------------------------------------------
-    # FILTRO DE ASSOCIADOS
-    # --------------------------------------------------------
-
+    # Filtro de associados
     if apenas_associados:
 
         query = query.filter(
@@ -63,21 +114,73 @@ def listar_clientes(
         )
 
     # --------------------------------------------------------
-    # CLIENTES
+    # CONTAGEM ANTES DA PAGINAÇÃO
     # --------------------------------------------------------
 
-    clientes = query.order_by(
-        Cliente.nome
-    ).all()
+    # Total de registros encontrados
+    total_registros = query.count()
+
+    # Total de páginas
+    total_paginas = max(
+        1,
+        (total_registros + POR_PAGINA - 1) // POR_PAGINA
+    )
+
+    pagina = min(pagina, total_paginas)
+
+    # Buscar somente os cinco registros da página atual
+    clientes = (
+        query
+        .order_by(
+            case(
+                (
+                    (Cliente.matricula.is_(None)) |
+                    (Cliente.matricula == ""),
+                    1
+                ),
+                else_=0
+            ),
+            Cliente.matricula.asc(),
+            Cliente.nome.asc()
+        )
+        .offset((pagina - 1) * POR_PAGINA)
+        .limit(POR_PAGINA)
+        .all()
+    )
 
     # --------------------------------------------------------
-    # TOTAL DE ASSOCIADOS ATIVOS
+    # INDICADORES GERAIS
     # --------------------------------------------------------
+
+    total_clientes = db.query(Cliente).filter(
+        Cliente.ativo == True
+    ).count()
 
     total_associados = db.query(Cliente).filter(
         Cliente.is_associado == True,
         Cliente.ativo == True
     ).count()
+
+    total_inativos = db.query(Cliente).filter(
+        Cliente.ativo == False
+    ).count()
+
+    # --------------------------------------------------------
+    # NÚMEROS DAS PÁGINAS
+    # --------------------------------------------------------
+
+    inicio = max(1, pagina - 2)
+    fim = min(total_paginas, pagina + 2)
+
+    paginas = [
+        {
+            "numero": numero,
+            "url": str(
+                request.url.include_query_params(pagina=numero)
+            )
+        }
+        for numero in range(inicio, fim + 1)
+    ]
 
     # --------------------------------------------------------
     # TEMPLATE
@@ -89,12 +192,42 @@ def listar_clientes(
         {
             "request": request,
             "usuario": admin,
+
             "clientes": clientes,
+
             "busca": busca,
             "apenas_associados": apenas_associados,
+
+            "total_clientes": total_clientes,
             "total_associados": total_associados,
+            "total_inativos": total_inativos,
+
+            # Paginação
+            "pagina": pagina,
+            "total_paginas": total_paginas,
+            "total_registros": total_registros,
+            "paginas": paginas,
+
+            "url_primeira_pagina": str(
+                request.url.include_query_params(pagina=1)
+            ),
+
+            "url_ultima_pagina": str(
+                request.url.include_query_params(pagina=total_paginas)
+            ),
+
+            "url_anterior": str(
+                request.url.include_query_params(pagina=max(1, pagina - 1))
+            ),
+
+            "url_proxima": str(
+                request.url.include_query_params(
+                    pagina=min(total_paginas, pagina + 1)
+                )
+            )
         }
     )
+
 
 
 # ============================================================
@@ -138,12 +271,13 @@ def criar(
 ):
 
     # --------------------------------------------------------
-    # LIMPAR DADOS
+    # LIMPAR E FORMATAR DADOS
     # --------------------------------------------------------
 
     nome = nome.strip()
     matricula = matricula.strip()
-    telefone = telefone.strip()
+
+    telefone = formatar_telefone(telefone)
 
     # --------------------------------------------------------
     # VERIFICAR MATRÍCULA DUPLICADA
@@ -182,7 +316,7 @@ def criar(
     cliente = Cliente(
         nome=nome,
         matricula=matricula or None,
-        telefone=telefone or None,
+        telefone=telefone,
         is_associado=is_associado
     )
 
@@ -270,12 +404,13 @@ def editar(
 ):
 
     # --------------------------------------------------------
-    # LIMPAR DADOS
+    # LIMPAR E FORMATAR DADOS
     # --------------------------------------------------------
 
     nome = nome.strip()
     matricula = matricula.strip()
-    telefone = telefone.strip()
+
+    telefone = formatar_telefone(telefone)
 
     # --------------------------------------------------------
     # BUSCAR CLIENTE
@@ -329,7 +464,7 @@ def editar(
 
     editando.nome = nome
     editando.matricula = matricula or None
-    editando.telefone = telefone or None
+    editando.telefone = telefone
     editando.is_associado = is_associado
 
     db.commit()

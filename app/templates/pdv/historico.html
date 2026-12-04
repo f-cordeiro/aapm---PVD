@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 
-{% block title %}Histórico de Vendas — AAPM SENAI{% endblock %}
+{% block title %}Histórico de vendas — Pizzaria Coliseu{% endblock %}
 
 {% block extra_css %}
 <link rel="stylesheet" href="/static/hist_vendas.css">
@@ -10,23 +10,42 @@
 
 <div class="container historico-container">
 
-    <!-- Cabeçalho -->
+    <!-- CABEÇALHO -->
+
     <div class="header-top">
         <div>
             <h1>Histórico de vendas</h1>
+
             <p>Consulte as vendas realizadas no sistema.</p>
+
+            <span class="historico-contagem">
+                {{ total_registros }}
+                venda{% if total_registros != 1 %}s{% endif %}
+                registrada{% if total_registros != 1 %}s{% endif %}
+            </span>
         </div>
     </div>
 
-    <!-- Tabela de histórico -->
+    <!-- RESUMO -->
+
+    <div class="historico-legenda">
+        <span class="legenda-ponto"></span>
+        Registro de vendas
+    </div>
+
+    <!-- TABELA -->
+
     <div class="tabela-wrapper">
+
         <table>
+
             <thead>
                 <tr>
                     <th>#</th>
                     <th>Data</th>
                     <th>Cliente</th>
                     <th>Itens</th>
+                    <th>Pagamento</th>
                     <th>Desconto</th>
                     <th>Total</th>
                     <th>Operador</th>
@@ -34,56 +53,190 @@
             </thead>
 
             <tbody>
+
                 {% for v in vendas %}
+
                 <tr>
+
+                    <!-- NÚMERO DA VENDA -->
+
                     <td>
                         <a href="/pdv/venda/{{ v.id }}" class="venda-link">
                             #{{ v.id }}
                         </a>
                     </td>
 
-                    <td>
+                    <!-- DATA -->
+
+                    <td class="data-venda">
                         {{ v.criado_em.strftime('%d/%m/%Y %H:%M') }}
                     </td>
 
-                    <td>
+                    <!-- CLIENTE -->
+
+                    <td class="cliente-nome">
                         {{ v.cliente.nome if v.cliente else "Balcão" }}
                     </td>
 
-                    <td>{{ v.itens | length }}</td>
+                    <!-- ITENS -->
 
                     <td>
-                        {% if v.desconto_percentual > 0 %}
-                            <span class="desconto">
-                                {{ v.desconto_percentual|int }}%
-                                (− R$ {{ "%.2f"|format(v.desconto_valor) }})
-                            </span>
-                        {% else %}
-                            —
-                        {% endif %}
+                        <span class="quantidade-itens">
+                            {{ v.itens | length }}
+                        </span>
                     </td>
+
+                    <!-- PAGAMENTO -->
+
+                    <td>
+                        <div class="pagamentos">
+
+                            {% if v.forma_pagamento_1 %}
+
+                            <span class="pagamento-tag">
+                                {{ v.forma_pagamento_1|title }}
+                            </span>
+
+                            {% endif %}
+
+                            {% if v.forma_pagamento_2 %}
+
+                            <span class="pagamento-tag pagamento-secundario">
+                                {{ v.forma_pagamento_2|title }}
+                            </span>
+
+                            {% endif %}
+
+                            {% if not v.forma_pagamento_1 and not v.forma_pagamento_2 %}
+                            <span class="pagamento-nao-informado">Não informado</span>
+                            {% endif %}
+
+                        </div>
+                    </td>
+
+                    <!-- DESCONTO -->
+
+                    <td>
+
+                        {% if v.desconto_percentual > 0 %}
+
+                        <span class="desconto">
+                            {{ v.desconto_percentual|int }}%
+                            <small>
+                                (− R$ {{ "%.2f"|format(v.desconto_valor) }})
+                            </small>
+                        </span>
+
+                        {% else %}
+
+                        <span class="sem-desconto">—</span>
+
+                        {% endif %}
+
+                    </td>
+
+                    <!-- TOTAL -->
 
                     <td class="valor-total">
                         R$ {{ "%.2f"|format(v.total_liquido) }}
                     </td>
 
-                    <td>
+                    <!-- OPERADOR -->
+
+                    <td class="operador">
                         {{ v.usuario.nome if v.usuario else "—" }}
                     </td>
+
                 </tr>
+
                 {% endfor %}
 
                 {% if not vendas %}
+
                 <tr>
-                    <td colspan="7" class="empty-msg">
-                        Nenhuma venda registrada.
+                    <td colspan="8" class="empty-msg">
+
+                        <div class="empty-icon">▤</div>
+
+                        <strong>Nenhuma venda encontrada</strong>
+
+                        <span>
+                            As vendas realizadas aparecerão aqui.
+                        </span>
+
                     </td>
                 </tr>
+
                 {% endif %}
+
             </tbody>
+
         </table>
+
     </div>
 
-</div>
 
-{% endblock %}
+    <!-- PAGINAÇÃO DO HISTÓRICO -->
+
+    {% if total_paginas > 1 %}
+
+    <nav class="historico-paginacao" aria-label="Paginação do histórico">
+
+        <div class="historico-paginacao-info">
+            Página <strong>{{ pagina }}</strong>
+            de <strong>{{ total_paginas }}</strong>
+
+            <span>
+                · {{ total_registros }} vendas encontradas
+            </span>
+        </div>
+
+        <div class="historico-paginacao-controles">
+
+            {% if pagina > 1 %}
+
+            <a href="{{ url_primeira_pagina }}" class="historico-pagina-seta" aria-label="Primeira página"
+                title="Primeira página">«</a>
+
+            <a href="{{ url_anterior }}" class="historico-pagina-seta" aria-label="Página anterior"
+                title="Página anterior">‹</a>
+
+            {% else %}
+
+            <span class="historico-pagina-seta desabilitado">«</span>
+            <span class="historico-pagina-seta desabilitado">‹</span>
+
+            {% endif %}
+
+
+            {% for item in paginas %}
+
+            <a href="{{ item.url }}" class="historico-pagina-numero {% if item.numero == pagina %}atual{% endif %}" {%
+                if item.numero==pagina %}aria-current="page" {% endif %}>
+                {{ item.numero }}
+            </a>
+
+            {% endfor %}
+
+
+            {% if pagina < total_paginas %} <a href="{{ url_proxima }}" class="historico-pagina-seta"
+                aria-label="Próxima página" title="Próxima página">›</a>
+
+                <a href="{{ url_ultima_pagina }}" class="historico-pagina-seta" aria-label="Última página"
+                    title="Última página">»</a>
+
+                {% else %}
+
+                <span class="historico-pagina-seta desabilitado">›</span>
+                <span class="historico-pagina-seta desabilitado">»</span>
+
+                {% endif %}
+
+        </div>
+
+    </nav>
+
+    {% endif %}
+
+
+    {% endblock %}

@@ -1,31 +1,30 @@
 {% extends "base.html" %}
 
 {% block title %}
-    {{ "Editar cliente" if editando else "Novo cliente" }} — AAPM SENAI
+{{ "Editar cliente" if editando else "Novo cliente" }} — Pizzaria Coliseu
 {% endblock %}
 
 {% block extra_css %}
-    <link rel="stylesheet" href="/static/clientes-css/form.css">
+<link rel="stylesheet" href="/static/clientes-css/form.css">
 {% endblock %}
 
 {% block content %}
 
 <main class="form-page">
 
-    <div class="form-container">
+    <section class="form-container">
 
-        <!-- CABEÇALHO DO FORMULÁRIO -->
-        <div class="form-header">
+        <!-- CABEÇALHO -->
 
-            <div class="form-icon">
-                {% if editando %}
-                    <i data-lucide="user-round-pen"></i>
-                {% else %}
-                    <i data-lucide="user-round-plus"></i>
-                {% endif %}
+        <header class="form-header">
+
+            <div class="form-brand-icon">
+                <span>🍕</span>
             </div>
 
             <div class="form-heading">
+
+                <span class="form-kicker">PIZZARIA COLISEU</span>
 
                 <h1>
                     {{ "Editar cliente" if editando else "Novo cliente" }}
@@ -33,165 +32,217 @@
 
                 <p>
                     {% if editando %}
-                        Atualize os dados do cliente abaixo.
+                    Atualize as informações do cadastro.
                     {% else %}
-                        Cadastre um novo cliente ou associado.
+                    Adicione um novo cliente à nossa base.
                     {% endif %}
                 </p>
 
             </div>
 
+        </header>
+
+
+        <!-- IDENTIFICAÇÃO DO FORMULÁRIO -->
+
+        <div class="form-section-heading">
+            <span class="section-number">01</span>
+
+            <div>
+                <strong>Informações do cliente</strong>
+                <small>Preencha os dados para identificação.</small>
+            </div>
         </div>
 
 
-        <!-- MENSAGEM DE ERRO -->
-        {% if erro %}
+        <!-- ERRO -->
 
+        {% if erro %}
         <div class="alerta erro" role="alert">
             <i data-lucide="alert-circle"></i>
             <span>{{ erro }}</span>
         </div>
-
         {% endif %}
 
-
-        <!-- ERRO DE MATRÍCULA -->
         {% if request.query_params.get('erro') == 'matricula' %}
-
         <div class="alerta erro" role="alert">
             <i data-lucide="alert-circle"></i>
-            <span>Esta matrícula já está em uso.</span>
+            <span>Esta identificação já está em uso.</span>
         </div>
-
         {% endif %}
 
 
         <!-- FORMULÁRIO -->
-        <form
-            action="{% if editando %}/clientes/{{ editando.id }}/editar{% else %}/clientes/novo{% endif %}"
-            method="post"
-            class="formulario"
-        >
 
-            <!-- NOME COMPLETO -->
+        <form action="{% if editando %}/clientes/{{ editando.id }}/editar{% else %}/clientes/novo{% endif %}"
+            method="post" class="formulario">
+
             <div class="campo">
 
                 <label for="nome">
                     Nome completo
-                    <span class="campo-obrigatorio">*</span>
+                    <span class="obrigatorio">*</span>
                 </label>
 
-                <input
-                    type="text"
-                    id="nome"
-                    name="nome"
-                    placeholder="Digite o nome completo"
-                    required
-                    autofocus
-                    autocomplete="name"
-                    value="{{ editando.nome if editando else (valores.nome if valores else '') }}"
-                >
+                <input type="text" id="nome" name="nome" placeholder="Ex.: João da Silva" required autofocus
+                    autocomplete="name" value="{{ editando.nome if editando else (valores.nome if valores else '') }}">
 
             </div>
 
 
-            <!-- MATRÍCULA -->
             <div class="campo">
 
                 <label for="matricula">
-                    Matrícula SENAI
-                    <span class="campo-opcional">Opcional</span>
+                    Código / Identificação
+                    <span class="obrigatorio">*</span>
                 </label>
 
-                <input
-                    type="text"
-                    id="matricula"
-                    name="matricula"
-                    placeholder="Ex.: 2024001"
-                    value="{{ editando.matricula if editando else (valores.matricula if valores else '') }}"
-                >
+                <input type="text" id="matricula" name="matricula" placeholder="Ex.: 000001"
+                    value="{{ editando.matricula if editando else (valores.matricula if valores else '') }}">
 
-                <small class="campo-ajuda">
-                    Informe a matrícula do aluno, se houver.
+                <small>
+                    Utilize uma identificação para localizar o cliente com facilidade.
                 </small>
 
             </div>
 
+                <div class="campo">
 
-            <!-- TELEFONE -->
-            <div class="campo">
+                    <label for="telefone">
+                        Telefone
+                        <span class="opcional">Opcional</span>
+                    </label>
 
-                <label for="telefone">
-                    Telefone
-                    <span class="campo-opcional">Opcional</span>
-                </label>
+                    <input type="tel" id="telefone" name="telefone" placeholder="(11) 99999-9999" autocomplete="tel"
+                        inputmode="numeric" maxlength="15"
+                        value="{{ editando.telefone if editando else (valores.telefone if valores else '') }}">
 
-                <input
-                    type="tel"
-                    id="telefone"
-                    name="telefone"
-                    placeholder="Ex.: (11) 99999-9999"
-                    autocomplete="tel"
-                    value="{{ editando.telefone if editando else (valores.telefone if valores else '') }}"
-                >
+                    <small>
+                        Digite o DDD e o número do telefone.
+                    </small>
 
-            </div>
+                </div>
 
 
-            <!-- ASSOCIADO -->
-            <label class="associado-box" for="is_associado">
+                <!-- FIDELIDADE -->
 
-                <input
-                    type="checkbox"
-                    id="is_associado"
-                    name="is_associado"
-                    value="true"
-                    {% if (editando and editando.is_associado) or (valores and valores.is_associado) %}
-                        checked
-                    {% endif %}
-                >
+                <div class="form-section-heading fidelidade-heading">
 
-                <span class="associado-check">
-                    <i data-lucide="check"></i>
-                </span>
+                    <span class="section-number">02</span>
 
-                <span class="associado-conteudo">
+                    <div>
+                        <strong>Programa de fidelidade</strong>
+                        <small>Configure o benefício deste cliente.</small>
+                    </div>
 
-                    <strong>Cliente associado à AAPM</strong>
+                </div>
 
-                    <span>
-                        O associado recebe 10% de desconto nas compras.
+
+                <label class="associado-box" for="is_associado">
+
+                    <input type="checkbox" id="is_associado" name="is_associado" value="true" {% if (editando and
+                        editando.is_associado) or (valores and valores.is_associado) %} checked {% endif %}>
+
+                    <span class="associado-visual">
+                        <i data-lucide="badge-check"></i>
                     </span>
 
-                </span>
+                    <span class="associado-conteudo">
 
-            </label>
+                        <strong>Cliente associado Coliseu</strong>
+
+                        <span>
+                            Este cliente terá direito a 10% de desconto nas compras.
+                        </span>
+
+                    </span>
+
+                    <span class="beneficio-tag">10% OFF</span>
+
+                </label>
 
 
-            <!-- BOTÕES -->
-            <div class="acoes-form">
+                <!-- AÇÕES -->
 
-                <a href="/clientes/" class="btn-cancelar">
-                    <i data-lucide="arrow-left"></i>
-                    Cancelar
-                </a>
+                <div class="acoes-form">
 
-                <button type="submit" class="btn-salvar">
+                    <a href="/clientes/" class="btn-cancelar">
+                        <i data-lucide="arrow-left"></i>
+                        Voltar
+                    </a>
 
-                    {% if editando %}
+                    <button type="submit" class="btn-salvar">
+
+                        <i data-lucide="check"></i>
+
+                        {% if editando %}
                         Salvar alterações
-                    {% else %}
+                        {% else %}
                         Cadastrar cliente
-                    {% endif %}
+                        {% endif %}
 
-                </button>
+                    </button>
 
-            </div>
+                </div>
 
         </form>
 
-    </div>
+    </section>
 
 </main>
 
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    const telefone = document.getElementById("telefone");
+
+    if (!telefone) return;
+
+    function formatarTelefone(valor) {
+
+        let numeros = valor.replace(/\D/g, "");
+
+        // Limita a 11 dígitos
+        numeros = numeros.slice(0, 11);
+
+        if (numeros.length === 0) {
+            return "";
+        }
+
+        if (numeros.length <= 2) {
+            return `(${numeros}`;
+        }
+
+        if (numeros.length <= 6) {
+            return `(${numeros.slice(0, 2)}) ${numeros.slice(2)}`;
+        }
+
+        if (numeros.length <= 10) {
+            return `(${numeros.slice(0, 2)}) ${numeros.slice(2, 6)}-${numeros.slice(6)}`;
+        }
+
+        return `(${numeros.slice(0, 2)}) ${numeros.slice(2, 7)}-${numeros.slice(7)}`;
+    }
+
+    telefone.addEventListener("input", function () {
+
+        const posicaoFinal = telefone.selectionStart;
+
+        telefone.value = formatarTelefone(telefone.value);
+
+        // Mantém o cursor no final durante a digitação
+        if (document.activeElement === telefone) {
+            const novaPosicao = telefone.value.length;
+            telefone.setSelectionRange(novaPosicao, novaPosicao);
+        }
+
+    });
+
+    // Formata também números que já estavam cadastrados
+    telefone.value = formatarTelefone(telefone.value);
+
+});
+</script>
+
 {% endblock %}
+

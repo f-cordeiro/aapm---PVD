@@ -453,3 +453,68 @@ body, html {
         align-items: stretch;
     }
 }
+
+
+/* ==========================================
+   PIZZARIA COLISEU - NAVBAR E BASE
+========================================== */
+
+html,
+body {
+    background: #D1B898 !important;
+    color: #13351D;
+}
+
+/* NAVBAR PRINCIPAL */
+.main-header {
+    background: #A9321A !important;
+    background-color: #A9321A !important;
+    border-bottom: 4px solid #13351D !important;
+    color: #E7EAE5 !important;
+}
+
+/* NAVEGAÇÃO */
+.main-nav .nav-item {
+    color: #E7EAE5 !important;
+    transition: 0.2s ease;
+}
+
+.main-nav .nav-item:hover {
+    background: #13351D !important;
+    color: #FFFFFF !important;
+}
+
+.main-nav .nav-item.active {
+    background: #D1B898 !important;
+    color: #13351D !important;
+}
+
+/* ÍCONES */
+.main-nav .nav-item i {
+    color: inherit;
+}
+
+/* PERFIL DO USUÁRIO */
+.header-right .user-name,
+.header-right .user-role {
+    color: #E7EAE5 !important;
+}
+
+.header-right .user-avatar {
+    background: #D1B898 !important;
+    color: #A9321A !important;
+}
+
+.header-right .logout-btn {
+    color: #E7EAE5 !important;
+}
+
+.header-right .logout-btn:hover {
+    color: #D1B898 !important;
+}
+
+/* CONTEÚDO DAS PÁGINAS */
+.page-container {
+    background: #D1B898 !important;
+    color: #13351D;
+}

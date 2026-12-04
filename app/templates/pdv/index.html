@@ -5,100 +5,78 @@
 
 {% block extra_css %}
 <link rel="stylesheet" href="/static/pdv-css/index.css">
-<link
-    rel="stylesheet"
-    href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"
->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
 {% endblock %}
 
 {% block content %}
 
 <div class="layout">
 
-    <!-- ÁREA DE PRODUTOS -->
     <section class="produtos-area">
 
-        <div class="pagina-header">
+        <header class="pagina-header">
             <div>
+                <span class="eyebrow">PONTO DE VENDA</span>
                 <h2>Nova venda</h2>
-                <p>Selecione os produtos para adicionar ao carrinho.</p>
+                <p>Selecione os produtos para adicionar à venda.</p>
             </div>
 
             <div class="status-caixa">
                 <span class="status-dot"></span>
                 Caixa aberto
             </div>
-        </div>
+        </header>
 
-        <!-- BUSCA -->
         <div class="busca-container">
             <i class="fa-solid fa-magnifying-glass"></i>
-
             <input
                 type="text"
                 id="buscarProduto"
-                placeholder="Buscar produto por nome ou código..."
+                placeholder="Buscar produto por nome ou categoria..."
+                autocomplete="off"
             >
-
             <span class="atalho">Ctrl + K</span>
         </div>
 
-        <!-- CATEGORIAS -->
         <div class="categorias">
             <button type="button" class="categoria active">Todos</button>
-            <button type="button" class="categoria">Alimentos</button>
+            <button type="button" class="categoria">Pizzas Salgadas</button>
+            <button type="button" class="categoria">Pizzas Doces</button>
+            <button type="button" class="categoria">Esfihas Salgadas</button>
+            <button type="button" class="categoria">Esfihas Doces</button>
             <button type="button" class="categoria">Bebidas</button>
-            <button type="button" class="categoria">Uniformes</button>
-            <button type="button" class="categoria">Materiais</button>
             <button type="button" class="categoria">Outros</button>
         </div>
 
-        <!-- GRID DE PRODUTOS -->
-        <div class="produtos-grid">
+        <div class="produtos-grid" id="produtosGrid">
 
             {% for produto in produtos %}
-
-            <div class="produto-card">
+            <article class="produto-card">
 
                 <div class="produto-imagem">
-
                     {% if produto.imagem_path %}
                     <img
-                        src="{{ produto.imagem_path }}"
+                        src="{{ produto.imagem_url }}"
                         alt="{{ produto.nome }}"
                         onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
                     >
-
-                    <div
-                        class="imagem-sem-produto"
-                        style="display: none;"
-                    >
-                        📦
-                    </div>
+                    <div class="imagem-sem-produto" style="display:none;">📦</div>
                     {% else %}
-                    <div class="imagem-sem-produto">
-                        📦
-                    </div>
+                    <div class="imagem-sem-produto">📦</div>
                     {% endif %}
 
-                    <span class="estoque-tag">
+                    <span class="estoque-tag {% if produto.estoque_atual <= 0 %}esgotado{% endif %}">
                         {% if produto.estoque_atual > 0 %}
-                            {{ produto.estoque_atual }} em estoque
+                            {{ produto.estoque_atual }} disponíveis
                         {% else %}
                             Sem estoque
                         {% endif %}
                     </span>
-
                 </div>
 
                 <div class="produto-conteudo">
-
                     <span class="produto-categoria">
-                        {% if produto.categoria %}
-                            {{ produto.categoria.nome }}
-                        {% else %}
-                            Sem categoria
-                        {% endif %}
+                        {{ produto.categoria.nome if produto.categoria else 'Sem categoria' }}
                     </span>
 
                     <h3>{{ produto.nome }}</h3>
@@ -106,10 +84,6 @@
                     <strong class="preco">
                         R$ {{ "%.2f"|format(produto.preco) }}
                     </strong>
-
-                    <span class="estoque">
-                        Estoque: {{ produto.estoque_atual }}
-                    </span>
 
                     <button
                         type="button"
@@ -121,141 +95,117 @@
                         data-categoria="{{ produto.categoria.nome if produto.categoria else 'Sem categoria' }}"
                         {% if produto.estoque_atual <= 0 %}disabled{% endif %}
                     >
-                        <i class="fa-solid fa-cart-plus"></i>
-                        Adicionar
+                        <i class="fa-solid fa-plus"></i>
+                        Adicionar ao carrinho
                     </button>
-
                 </div>
 
-            </div>
-
+            </article>
             {% else %}
-
             <div class="sem-produtos">
                 <div class="imagem-sem-produto">📦</div>
-
                 <h3>Nenhum produto cadastrado</h3>
-
-                <p>
-                    Cadastre produtos na administração
-                    para que eles apareçam no caixa.
-                </p>
+                <p>Cadastre produtos na administração para que apareçam no caixa.</p>
             </div>
-
             {% endfor %}
+
+            <div class="busca-sem-resultados" id="buscaSemResultados" hidden>
+                <i class="fa-solid fa-magnifying-glass"></i>
+                <h3>Nenhum produto encontrado</h3>
+                <p>Tente outro nome ou selecione outra categoria.</p>
+            </div>
 
         </div>
     </section>
 
-    <!-- CARRINHO -->
-    <aside class="carrinho">
+</div>
 
-        <div class="carrinho-header">
+<!-- FUNDO DO CARRINHO -->
+<div class="carrinho-overlay" id="carrinhoOverlay"></div>
+
+<!-- PAINEL LATERAL -->
+<aside class="carrinho" id="carrinho" aria-hidden="true">
+
+    <div class="carrinho-header">
+        <div class="carrinho-titulo">
+            <div class="carrinho-titulo-icone">
+                <i class="fa-solid fa-basket-shopping"></i>
+            </div>
             <div>
-                <h2>
-                    <i class="fa-solid fa-cart-shopping"></i>
-                    Carrinho
-                </h2>
-
+                <h2>Sua venda</h2>
                 <span id="quantidadeItens">0 itens</span>
             </div>
+        </div>
+
+        <div class="carrinho-acoes">
+            <button type="button" class="btn-limpar" disabled>
+                <i class="fa-regular fa-trash-can"></i>
+                Limpar
+            </button>
 
             <button
                 type="button"
-                class="btn-limpar"
-                disabled
+                class="btn-fechar-carrinho"
+                id="fecharCarrinho"
+                aria-label="Fechar carrinho"
             >
-                Limpar
+                <i class="fa-solid fa-xmark"></i>
             </button>
         </div>
+    </div>
 
-        <!-- FORMULÁRIO DE FINALIZAÇÃO -->
-        <form
-            id="formFinalizar"
-            action="/pdv/finalizar"
-            method="post"
-        >
+    <form id="formFinalizar" action="/pdv/finalizar" method="post">
 
-            <input
-                type="hidden"
-                name="carrinho_json"
-                id="carrinho_json"
-            >
+        <input type="hidden" name="carrinho_json" id="carrinho_json">
 
-            <!-- CLIENTE -->
+        <div class="carrinho-corpo">
+
             <div class="cliente-area">
-
-                <label for="cliente_id">Cliente</label>
+                <label for="cliente_id">
+                    <i class="fa-regular fa-user"></i>
+                    Cliente
+                </label>
 
                 <select id="cliente_id" name="cliente_id">
-
-                    <option value="0" data-associado="false">
-                        Sem identificação
-                    </option>
+                    <option value="0" data-associado="false">Sem identificação</option>
 
                     {% for cliente in clientes %}
                     <option
                         value="{{ cliente.id }}"
                         data-associado="{{ 'true' if cliente.is_associado else 'false' }}"
                     >
-                        {{ cliente.nome }}
-                        {% if cliente.is_associado %}
-                            (Associado)
-                        {% endif %}
+                        {{ cliente.nome }}{% if cliente.is_associado %} (Associado){% endif %}
                     </option>
                     {% endfor %}
-
                 </select>
 
                 <small id="avisoAssociado"></small>
-
             </div>
 
-            <!-- ITENS DO CARRINHO -->
             <div class="carrinho-produtos" id="carrinhoProdutos">
-
                 <div class="carrinho-vazio">
                     <div class="carrinho-icon">
-                        <i class="fa-solid fa-cart-shopping"></i>
+                        <i class="fa-solid fa-basket-shopping"></i>
                     </div>
-
-                    <h3>Carrinho vazio</h3>
-
-                    <p>
-                        Clique em um produto para adicioná-lo à venda.
-                    </p>
+                    <h3>Seu carrinho está vazio</h3>
+                    <p>Adicione produtos para começar uma nova venda.</p>
                 </div>
-
             </div>
 
-            <!-- RODAPÉ DINÂMICO DO CARRINHO -->
-            <div
-                class="carrinho-footer"
-                id="carrinhoFooter"
-                hidden
-            ></div>
+            <div class="carrinho-footer" id="carrinhoFooter" hidden></div>
 
-            <!-- OBSERVAÇÃO -->
-            <div class="observacao">
-
+            <div class="campo-carrinho">
                 <label for="observacao">Observação</label>
-
                 <textarea
                     id="observacao"
                     name="observacao"
                     maxlength="255"
-                    placeholder="Observação opcional..."
+                    placeholder="Adicione uma observação, se necessário..."
                 ></textarea>
-
             </div>
 
-            <!-- DESCONTO MANUAL -->
-            <div class="observacao">
-
-                <label for="desconto_manual">
-                    Desconto manual (%)
-                </label>
-
+            <div class="campo-carrinho">
+                <label for="desconto_manual">Desconto manual (%)</label>
                 <input
                     type="number"
                     id="desconto_manual"
@@ -265,35 +215,21 @@
                     max="100"
                     step="0.01"
                 >
-
                 <small id="avisoDesconto"></small>
-
             </div>
 
-            <!-- PAGAMENTOS -->
             <div class="pagamentos">
+                <h3><i class="fa-regular fa-credit-card"></i> Pagamento</h3>
 
-                <h3>Pagamento</h3>
-
-                <label for="forma_pagamento_1">
-                    Primeira forma
-                </label>
-
-                <select
-                    id="forma_pagamento_1"
-                    name="forma_pagamento_1"
-                    required
-                >
+                <label for="forma_pagamento_1">Primeira forma</label>
+                <select id="forma_pagamento_1" name="forma_pagamento_1" required>
                     <option value="pix">PIX</option>
                     <option value="dinheiro">Dinheiro</option>
                     <option value="debito">Cartão de débito</option>
                     <option value="credito">Cartão de crédito</option>
                 </select>
 
-                <label for="valor_pagamento_1">
-                    Valor da primeira forma (R$)
-                </label>
-
+                <label for="valor_pagamento_1">Valor da primeira forma (R$)</label>
                 <input
                     type="number"
                     id="valor_pagamento_1"
@@ -304,14 +240,8 @@
                     required
                 >
 
-                <label for="forma_pagamento_2">
-                    Segunda forma (opcional)
-                </label>
-
-                <select
-                    id="forma_pagamento_2"
-                    name="forma_pagamento_2"
-                >
+                <label for="forma_pagamento_2">Segunda forma (opcional)</label>
+                <select id="forma_pagamento_2" name="forma_pagamento_2">
                     <option value="">Não utilizar</option>
                     <option value="pix">PIX</option>
                     <option value="dinheiro">Dinheiro</option>
@@ -319,239 +249,259 @@
                     <option value="credito">Cartão de crédito</option>
                 </select>
 
-                <label for="valor_pagamento_2">
-                    Valor da segunda forma (R$)
-                </label>
-
-                <input
-                    type="number"
-                    id="valor_pagamento_2"
-                    name="valor_pagamento_2"
-                    value="0.00"
-                    min="0"
-                    step="0.01"
-                    disabled
-                >
-
+                <div id="campoValor2">
+                    <label for="valor_pagamento_2">Valor da segunda forma (R$)</label>
+                    <input
+                        type="number"
+                        id="valor_pagamento_2"
+                        name="valor_pagamento_2"
+                        value="0.00"
+                        min="0"
+                        step="0.01"
+                        disabled
+                    >
+                </div>
             </div>
 
-            <!-- RESUMO -->
-            <div class="resumo">
+        </div>
 
+        <div class="carrinho-resumo">
+            <div class="resumo">
                 <div>
                     <span>Subtotal</span>
                     <strong id="subtotal">R$ 0,00</strong>
                 </div>
-
                 <div>
                     <span>Desconto</span>
                     <strong id="valorDesconto">R$ 0,00</strong>
                 </div>
-
                 <div class="total">
-                    <span>Total</span>
+                    <span>Total da venda</span>
                     <strong id="total">R$ 0,00</strong>
                 </div>
-
             </div>
 
-            <!-- FINALIZAR VENDA -->
-            <button
-                type="submit"
-                class="btn-finalizar"
-                id="btnFinalizar"
-                disabled
-            >
+            <button type="submit" class="btn-finalizar" id="btnFinalizar" disabled>
                 <i class="fa-solid fa-check"></i>
                 Finalizar venda
             </button>
+        </div>
 
-        </form>
+    </form>
+</aside>
 
-    </aside>
-
-</div>
+<!-- BOTÃO FLUTUANTE PARA REABRIR -->
+<button
+    type="button"
+    class="btn-abrir-carrinho"
+    id="abrirCarrinho"
+    hidden
+>
+    <i class="fa-solid fa-basket-shopping"></i>
+    <span>Ver carrinho</span>
+    <strong id="quantidadeFlutuante">0</strong>
+</button>
 
 {% endblock %}
 
 {% block scripts %}
 <script>
-    const busca = document.getElementById("buscarProduto");
-    const botoesAdicionar = document.querySelectorAll(".btn-adicionar");
-    const areaCarrinho = document.getElementById("carrinhoProdutos");
-    const quantidadeItens = document.getElementById("quantidadeItens");
-    const btnLimpar = document.querySelector(".btn-limpar");
-    const btnFinalizar = document.getElementById("btnFinalizar");
-    const form = document.getElementById("formFinalizar");
+(() => {
+    const $ = (seletor) => document.querySelector(seletor);
+    const $$ = (seletor) => document.querySelectorAll(seletor);
 
-    const clienteSelect = document.getElementById("cliente_id");
-    const descontoInput = document.getElementById("desconto_manual");
+    const busca = $("#buscarProduto");
+    const carrinhoEl = $("#carrinho");
+    const overlay = $("#carrinhoOverlay");
+    const abrirCarrinhoBtn = $("#abrirCarrinho");
+    const fecharCarrinhoBtn = $("#fecharCarrinho");
+    const areaCarrinho = $("#carrinhoProdutos");
+    const quantidadeItens = $("#quantidadeItens");
+    const quantidadeFlutuante = $("#quantidadeFlutuante");
+    const btnLimpar = $(".btn-limpar");
+    const btnFinalizar = $("#btnFinalizar");
+    const form = $("#formFinalizar");
 
-    const forma1 = document.getElementById("forma_pagamento_1");
-    const valor1 = document.getElementById("valor_pagamento_1");
-    const forma2 = document.getElementById("forma_pagamento_2");
-    const valor2 = document.getElementById("valor_pagamento_2");
+    const clienteSelect = $("#cliente_id");
+    const descontoInput = $("#desconto_manual");
 
-    const dinheiroBR = valor =>
-        Number(valor).toLocaleString("pt-BR", {
-            style: "currency",
-            currency: "BRL"
-        });
+    const forma1 = $("#forma_pagamento_1");
+    const valor1 = $("#valor_pagamento_1");
+    const forma2 = $("#forma_pagamento_2");
+    const valor2 = $("#valor_pagamento_2");
+
+    const dinheiroBR = valor => Number(valor || 0).toLocaleString("pt-BR", {
+        style: "currency",
+        currency: "BRL"
+    });
 
     let carrinho = [];
+    let categoriaAtiva = "todos";
 
-    // Recupera o carrinho salvo na sessão.
     try {
-        const salvo = JSON.parse(
-            sessionStorage.getItem("pdv_carrinho") || "[]"
-        );
+        const salvo = JSON.parse(sessionStorage.getItem("pdv_carrinho") || "[]");
 
         if (Array.isArray(salvo)) {
-            carrinho = salvo.filter(item =>
-                Number.isInteger(Number(item.produto_id)) &&
-                Number.isInteger(Number(item.quantidade)) &&
-                Number(item.quantidade) > 0
-            );
+            carrinho = salvo
+                .filter(item =>
+                    Number.isInteger(Number(item.produto_id)) &&
+                    Number.isInteger(Number(item.quantidade)) &&
+                    Number(item.quantidade) > 0 &&
+                    Number.isFinite(Number(item.preco)) &&
+                    Number(item.preco) >= 0
+                )
+                .map(item => ({
+                    ...item,
+                    produto_id: Number(item.produto_id),
+                    quantidade: Number(item.quantidade),
+                    preco: Number(item.preco),
+                    estoque: Number(item.estoque)
+                }));
         }
     } catch {
         carrinho = [];
     }
 
     function salvarCarrinho() {
-        sessionStorage.setItem(
-            "pdv_carrinho",
-            JSON.stringify(carrinho)
-        );
+        sessionStorage.setItem("pdv_carrinho", JSON.stringify(carrinho));
     }
 
-    // Calcula o desconto de associado e o desconto manual.
+    function abrirCarrinho() {
+        carrinhoEl.classList.add("aberto");
+        overlay.classList.add("ativo");
+        carrinhoEl.setAttribute("aria-hidden", "false");
+        document.body.classList.add("carrinho-aberto");
+        abrirCarrinhoBtn.hidden = true;
+    }
+
+    function fecharCarrinho() {
+        carrinhoEl.classList.remove("aberto");
+        overlay.classList.remove("ativo");
+        carrinhoEl.setAttribute("aria-hidden", "true");
+        document.body.classList.remove("carrinho-aberto");
+
+        abrirCarrinhoBtn.hidden = carrinho.length === 0;
+    }
+
+    fecharCarrinhoBtn.addEventListener("click", fecharCarrinho);
+    overlay.addEventListener("click", fecharCarrinho);
+    abrirCarrinhoBtn.addEventListener("click", abrirCarrinho);
+
+    document.addEventListener("keydown", event => {
+        if (event.key === "Escape" && carrinhoEl.classList.contains("aberto")) {
+            fecharCarrinho();
+        }
+
+        if (event.ctrlKey && event.key.toLowerCase() === "k") {
+            event.preventDefault();
+            busca.focus();
+        }
+    });
+
     function obterDesconto() {
         const opcao = clienteSelect.selectedOptions[0];
         const associado = opcao?.dataset.associado === "true";
-        const manual = Number(descontoInput.value) || 0;
+        const manual = Number(descontoInput.value);
 
-        document.getElementById("avisoAssociado").textContent =
-            associado ? "Desconto de associado: 10%." : "";
+        $("#avisoAssociado").textContent =
+            associado ? "Desconto de associado de 10% aplicado." : "";
 
-        if (manual < 0 || manual > 100) {
-            document.getElementById("avisoDesconto").textContent =
-                "Informe um desconto entre 0 e 100%.";
-
+        if (!Number.isFinite(manual) || manual < 0 || manual > 100) {
+            $("#avisoDesconto").textContent = "Informe um desconto entre 0 e 100%.";
             return null;
         }
-
-        document.getElementById("avisoDesconto").textContent = "";
 
         const desconto = (associado ? 10 : 0) + manual;
 
         if (desconto > 100) {
-            document.getElementById("avisoDesconto").textContent =
+            $("#avisoDesconto").textContent =
                 "A soma dos descontos não pode ultrapassar 100%.";
-
             return null;
         }
 
+        $("#avisoDesconto").textContent = "";
         return desconto;
     }
 
-    // Atualiza subtotal, desconto e total.
     function calcularTotais() {
         const subtotal = carrinho.reduce(
-            (soma, item) =>
-                soma + Number(item.preco) * Number(item.quantidade),
+            (soma, item) => soma + item.preco * item.quantidade,
             0
         );
 
         const desconto = obterDesconto();
-
         const valorDesconto = desconto === null
             ? 0
             : Math.round(subtotal * desconto) / 100;
 
         const total = Math.max(0, subtotal - valorDesconto);
 
-        document.getElementById("subtotal").textContent =
-            dinheiroBR(subtotal);
-
-        document.getElementById("valorDesconto").textContent =
-            dinheiroBR(valorDesconto);
-
-        document.getElementById("total").textContent =
-            dinheiroBR(total);
+        $("#subtotal").textContent = dinheiroBR(subtotal);
+        $("#valorDesconto").textContent = dinheiroBR(valorDesconto);
+        $("#total").textContent = dinheiroBR(total);
 
         if (!forma2.value) {
             valor1.value = total.toFixed(2);
             valor2.value = "0.00";
         }
 
-        return {
-            subtotal,
-            valorDesconto,
-            total,
-            desconto
-        };
+        return { subtotal, valorDesconto, total, desconto };
     }
 
     function criarBotao(texto, classe, acao, descricao) {
         const botao = document.createElement("button");
-
         botao.type = "button";
         botao.className = classe;
         botao.textContent = texto;
         botao.setAttribute("aria-label", descricao);
         botao.addEventListener("click", acao);
-
         return botao;
     }
 
-    // Renderiza os itens no carrinho.
     function renderizarCarrinho() {
         areaCarrinho.replaceChildren();
 
         const totalUnidades = carrinho.reduce(
-            (soma, item) => soma + Number(item.quantidade),
+            (soma, item) => soma + item.quantidade,
             0
         );
+
+        const vazio = carrinho.length === 0;
 
         quantidadeItens.textContent =
             `${totalUnidades} ${totalUnidades === 1 ? "item" : "itens"}`;
 
-        const carrinhoVazio = carrinho.length === 0;
-        const carrinhoFooter = document.getElementById("carrinhoFooter");
+        quantidadeFlutuante.textContent = totalUnidades;
+        btnLimpar.disabled = vazio;
+        btnFinalizar.disabled = vazio;
+        $("#carrinhoFooter").hidden = vazio;
 
-        carrinhoFooter.hidden = carrinhoVazio;
-
-        if (carrinhoVazio) {
-            const vazio = document.createElement("div");
-            vazio.className = "carrinho-vazio";
-
-            const icone = document.createElement("div");
-            icone.className = "carrinho-icon";
-
-            const elementoIcone = document.createElement("i");
-            elementoIcone.className = "fa-solid fa-cart-shopping";
-
-            icone.appendChild(elementoIcone);
-
-            const titulo = document.createElement("h3");
-            titulo.textContent = "Carrinho vazio";
-
-            const texto = document.createElement("p");
-            texto.textContent =
-                "Clique em um produto para adicioná-lo à venda.";
-
-            vazio.append(icone, titulo, texto);
-            areaCarrinho.appendChild(vazio);
+        if (vazio) {
+            const estado = document.createElement("div");
+            estado.className = "carrinho-vazio";
+            estado.innerHTML = `
+                <div class="carrinho-icon">
+                    <i class="fa-solid fa-basket-shopping"></i>
+                </div>
+                <h3>Seu carrinho está vazio</h3>
+                <p>Adicione produtos para começar uma nova venda.</p>
+            `;
+            areaCarrinho.appendChild(estado);
         } else {
             carrinho.forEach(item => {
                 const linha = document.createElement("div");
                 linha.className = "item-carrinho";
 
+                const informacoes = document.createElement("div");
+                informacoes.className = "item-informacoes";
+
                 const nome = document.createElement("strong");
                 nome.textContent = item.nome;
 
-                const preco = document.createElement("p");
-                preco.textContent = dinheiroBR(item.preco);
+                const preco = document.createElement("span");
+                preco.textContent = `${dinheiroBR(item.preco)} / un.`;
+
+                informacoes.append(nome, preco);
 
                 const controles = document.createElement("div");
                 controles.className = "controles-quantidade";
@@ -564,6 +514,7 @@
                 );
 
                 const qtd = document.createElement("span");
+                qtd.className = "quantidade-atual";
                 qtd.textContent = item.quantidade;
 
                 const mais = criarBotao(
@@ -573,6 +524,15 @@
                     `Aumentar quantidade de ${item.nome}`
                 );
 
+                controles.append(menos, qtd, mais);
+
+                const linhaInferior = document.createElement("div");
+                linhaInferior.className = "item-linha-inferior";
+
+                const subtotal = document.createElement("strong");
+                subtotal.className = "item-subtotal";
+                subtotal.textContent = dinheiroBR(item.preco * item.quantidade);
+
                 const remover = criarBotao(
                     "Remover",
                     "btn-remover",
@@ -580,39 +540,32 @@
                     `Remover ${item.nome} do carrinho`
                 );
 
-                const subtotal = document.createElement("p");
-                subtotal.textContent = dinheiroBR(
-                    Number(item.preco) * Number(item.quantidade)
-                );
-
-                controles.append(menos, qtd, mais, remover);
-                linha.append(nome, preco, controles, subtotal);
-
+                linhaInferior.append(controles, subtotal, remover);
+                linha.append(informacoes, linhaInferior);
                 areaCarrinho.appendChild(linha);
             });
         }
 
-        btnLimpar.disabled = carrinhoVazio;
-        btnFinalizar.disabled = carrinhoVazio;
-
         salvarCarrinho();
         calcularTotais();
+
+        if (vazio && !carrinhoEl.classList.contains("aberto")) {
+            abrirCarrinhoBtn.hidden = true;
+        } else if (!vazio && !carrinhoEl.classList.contains("aberto")) {
+            abrirCarrinhoBtn.hidden = false;
+        }
     }
 
-    // Adiciona produto respeitando o estoque.
     function adicionarProduto(botao) {
         const id = Number(botao.dataset.id);
         const nome = botao.dataset.nome;
         const preco = Number(botao.dataset.preco);
         const estoque = Number(botao.dataset.estoque);
 
-        const existente = carrinho.find(
-            item => item.produto_id === id
-        );
+        if (!Number.isFinite(preco) || preco < 0 || estoque <= 0) return;
 
-        const quantidadeAtual = existente
-            ? existente.quantidade
-            : 0;
+        const existente = carrinho.find(item => item.produto_id === id);
+        const quantidadeAtual = existente ? existente.quantidade : 0;
 
         if (quantidadeAtual >= estoque) {
             alert("Não há estoque suficiente para adicionar mais unidades.");
@@ -632,13 +585,11 @@
         }
 
         renderizarCarrinho();
+        abrirCarrinho();
     }
 
     function alterarQuantidade(id, diferenca) {
-        const item = carrinho.find(
-            produto => produto.produto_id === id
-        );
-
+        const item = carrinho.find(produto => produto.produto_id === id);
         if (!item) return;
 
         const novaQuantidade = item.quantidade + diferenca;
@@ -658,21 +609,14 @@
     }
 
     function removerProduto(id) {
-        carrinho = carrinho.filter(
-            item => item.produto_id !== id
-        );
-
+        carrinho = carrinho.filter(item => item.produto_id !== id);
         renderizarCarrinho();
     }
 
-    // Eventos dos botões de adicionar.
-    botoesAdicionar.forEach(botao => {
-        botao.addEventListener("click", () => {
-            adicionarProduto(botao);
-        });
+    $$(".btn-adicionar").forEach(botao => {
+        botao.addEventListener("click", () => adicionarProduto(botao));
     });
 
-    // Limpa o carrinho.
     btnLimpar.addEventListener("click", () => {
         if (confirm("Deseja limpar todos os produtos do carrinho?")) {
             carrinho = [];
@@ -680,75 +624,56 @@
         }
     });
 
-    // Busca por nome ou categoria.
-    busca.addEventListener("input", () => {
-        const termo = busca.value.toLocaleLowerCase("pt-BR");
+    // Busca e categoria são aplicadas em conjunto.
+    function filtrarProdutos() {
+        const termo = busca.value.trim().toLocaleLowerCase("pt-BR");
+        let encontrados = 0;
 
-        document.querySelectorAll(".produto-card").forEach(card => {
+        $$(".produto-card").forEach(card => {
             const nome = card.querySelector("h3")?.textContent || "";
-
             const categoria =
                 card.querySelector(".produto-categoria")?.textContent || "";
 
-            card.hidden = !`${nome} ${categoria}`
-                .toLocaleLowerCase("pt-BR")
-                .includes(termo);
+            const correspondeBusca =
+                `${nome} ${categoria}`.toLocaleLowerCase("pt-BR").includes(termo);
+
+            const correspondeCategoria =
+                categoriaAtiva === "todos" ||
+                categoria.trim().toLocaleLowerCase("pt-BR") === categoriaAtiva;
+
+            const mostrar = correspondeBusca && correspondeCategoria;
+            card.hidden = !mostrar;
+
+            if (mostrar) encontrados++;
         });
-    });
 
-    // Atalho Ctrl + K para a busca.
-    document.addEventListener("keydown", event => {
-        if (event.ctrlKey && event.key.toLowerCase() === "k") {
-            event.preventDefault();
-            busca.focus();
-        }
-    });
+        $("#buscaSemResultados").hidden = encontrados > 0;
+    }
 
-    // Filtro por categoria.
-    document.querySelectorAll(".categoria").forEach(botao => {
+    busca.addEventListener("input", filtrarProdutos);
+
+    $$(".categoria").forEach(botao => {
         botao.addEventListener("click", () => {
-            document.querySelectorAll(".categoria").forEach(item => {
-                item.classList.remove("active");
-            });
-
+            $$(".categoria").forEach(item => item.classList.remove("active"));
             botao.classList.add("active");
 
-            const categoria = botao.textContent
-                .trim()
-                .toLocaleLowerCase("pt-BR");
-
-            document.querySelectorAll(".produto-card").forEach(card => {
-                const nomeCategoria = (
-                    card.querySelector(".produto-categoria")?.textContent || ""
-                ).trim().toLocaleLowerCase("pt-BR");
-
-                card.hidden =
-                    categoria !== "todos" &&
-                    nomeCategoria !== categoria;
-            });
-
-            busca.value = "";
+            categoriaAtiva = botao.textContent.trim().toLocaleLowerCase("pt-BR");
+            filtrarProdutos();
         });
     });
 
-    // Atualiza o total quando cliente ou desconto mudarem.
     clienteSelect.addEventListener("change", renderizarCarrinho);
     descontoInput.addEventListener("input", renderizarCarrinho);
 
-    // Ativa ou desativa a segunda forma de pagamento.
     forma2.addEventListener("change", () => {
         const segundaAtiva = Boolean(forma2.value);
-
         valor2.disabled = !segundaAtiva;
+        $("#campoValor2").classList.toggle("campo-desativado", !segundaAtiva);
 
-        if (!segundaAtiva) {
-            valor2.value = "0.00";
-        }
-
+        if (!segundaAtiva) valor2.value = "0.00";
         calcularTotais();
     });
 
-    // Calcula o segundo pagamento automaticamente.
     valor1.addEventListener("input", () => {
         if (!forma2.value) return;
 
@@ -760,7 +685,6 @@
         }
     });
 
-    // Calcula o primeiro pagamento automaticamente.
     valor2.addEventListener("input", () => {
         if (!forma2.value) return;
 
@@ -772,11 +696,10 @@
         }
     });
 
-    // Valida e envia a venda ao backend.
     form.addEventListener("submit", event => {
         const totais = calcularTotais();
 
-        if (carrinho.length === 0) {
+        if (!carrinho.length) {
             event.preventDefault();
             alert("Adicione pelo menos um produto.");
             return;
@@ -810,19 +733,19 @@
             return;
         }
 
-        document.getElementById("carrinho_json").value =
-            JSON.stringify(
-                carrinho.map(item => ({
-                    produto_id: item.produto_id,
-                    quantidade: item.quantidade
-                }))
-            );
+        $("#carrinho_json").value = JSON.stringify(
+            carrinho.map(item => ({
+                produto_id: item.produto_id,
+                quantidade: item.quantidade
+            }))
+        );
 
         btnFinalizar.disabled = true;
-        btnFinalizar.textContent = "Processando venda...";
+        btnFinalizar.innerHTML =
+            '<i class="fa-solid fa-spinner fa-spin"></i> Processando venda...';
     });
 
-    // Inicializa o carrinho ao abrir a página.
     renderizarCarrinho();
+})();
 </script>
 {% endblock %}
